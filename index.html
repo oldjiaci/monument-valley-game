@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>穹谷 · Monument Echo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,6 46,42 18,42' fill='%23f7f3ee'/><polygon points='32,42 46,42 32,58 18,42' fill='%23e88d72'/></svg>">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1b2234;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    touch-action: none;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    display: block;
+    cursor: pointer;
+  }
+  /* Minimal Floating HUD */
+  .hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: max(16px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)) 18px;
+    z-index: 10;
+    transition: opacity 0.45s ease;
+  }
+  .hud.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hud-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .chapter-badge {
+    pointer-events: auto;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    min-width: 0;
+    max-width: calc(100vw - 172px);
+  }
+  .chapter-num {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    opacity: 0.85;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chapter-name {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .hud-actions {
+    pointer-events: auto;
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.2s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .icon-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .hud-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .toast-pill {
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, 0.92);
+    color: #3a2d3a;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    text-align: center;
+    max-width: 88vw;
+  }
+  .toast-pill.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .guide-line {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.16);
+    transition: opacity 0.5s ease;
+    text-align: center;
+    max-width: calc(100vw - 32px);
+    line-height: 1.45;
+  }
+
+  /* Title & Modal Overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(46px, env(safe-area-inset-top) + 28px) 24px max(42px, env(safe-area-inset-bottom) + 24px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.55s ease;
+  }
+  .overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .title-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #fff;
+    margin-top: 2vh;
+  }
+  .title-diamond {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    transform: rotate(45deg);
+    margin-bottom: 16px;
+    box-shadow: 0 0 18px rgba(255, 232, 185, 0.6);
+  }
+  .title-main {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", serif;
+    font-size: clamp(42px, 11vw, 56px);
+    font-weight: 400;
+    letter-spacing: 0.36em;
+    text-indent: 0.36em;
+    text-shadow: 0 8px 28px rgba(45, 24, 34, 0.28);
+  }
+  .title-sub {
+    margin-top: 10px;
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    opacity: 0.86;
+    text-transform: uppercase;
+  }
+  .title-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 280px;
+  }
+  .primary-btn {
+    width: 100%;
+    padding: 14px 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 15px;
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+    cursor: pointer;
+    box-shadow: 0 12px 32px rgba(28, 22, 38, 0.22);
+    transition: transform 0.18s ease, background 0.2s ease;
+  }
+  .primary-btn:active {
+    transform: scale(0.96);
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .secondary-link {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    padding: 6px 12px;
+  }
+
+  /* Chapter Drawer & Victory Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(18, 20, 34, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 360px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(255, 251, 246, 0.96), rgba(244, 236, 230, 0.94));
+    color: #2f2a38;
+    padding: 26px 22px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .modal-title {
+    font-size: 18px;
+    letter-spacing: 0.2em;
+    text-align: center;
+    font-weight: 500;
+  }
+  .modal-sub {
+    font-size: 12px;
+    color: #6b6275;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chapter-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(55, 45, 70, 0.1);
+    background: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.18s ease;
+  }
+  .chapter-item:active {
+    transform: scale(0.98);
+  }
+  .chapter-item.current {
+    border-color: #d97c6b;
+    background: #fff4ef;
+  }
+  .ci-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ci-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    transform: rotate(45deg) scale(0.85);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  }
+  .ci-title {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+  .ci-en {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: #82788e;
+    margin-top: 2px;
+  }
+  .ci-status {
+    font-size: 12px;
+    color: #c56a5a;
+  }
+  .modal-btn {
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: none;
+    background: #2f2a38;
+    color: #fff;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+  }
+  .modal-btn.ghost {
+    background: transparent;
+    color: #6b6275;
+    border: 1px solid rgba(55, 45, 70, 0.16);
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<!-- Title Screen -->
+<div id="titleOverlay" class="overlay active">
+  <div class="title-hero">
+    <div class="title-diamond"></div>
+    <h1 class="title-main">穹 谷</h1>
+    <div class="title-sub">MONUMENT ECHO · 视错觉空间漫游</div>
+  </div>
+  <div class="title-actions">
+    <button id="btnStart" class="primary-btn">踏入穹谷</button>
+    <button id="btnTitleChapters" class="secondary-link">章节目录 · 五重幻境</button>
+  </div>
+</div>
+
+<!-- Gameplay HUD -->
+<div id="hud" class="hud hidden">
+  <div class="hud-top">
+    <div id="chapterBadge" class="chapter-badge" title="切换章节">
+      <div id="hudChapterNum" class="chapter-num">CHAPTER I</div>
+      <div class="chapter-name">
+        <span id="hudChapterName">寂静之门</span>
+        <span style="font-size:11px;opacity:0.75">▾</span>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button id="btnHint" class="icon-btn" aria-label="提示">?</button>
+      <button id="btnReset" class="icon-btn" aria-label="重置">↺</button>
+      <button id="btnAudio" class="icon-btn" aria-label="音效">♪</button>
+    </div>
+  </div>
+  <div class="hud-bottom">
+    <div id="toast" class="toast-pill"></div>
+    <div id="guideLine" class="guide-line">轻触石阶行走 · 拖动或点击金色机关改变结构</div>
+  </div>
+</div>
+
+<!-- Chapter Select Modal -->
+<div id="chapterModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">穹谷章节</div>
+    <div class="modal-sub">旋转空间、错位视点，寻回被遗忘的几何圣坛</div>
+    <div id="chapterList" class="chapter-list"></div>
+    <button id="btnCloseChapters" class="modal-btn ghost">返回</button>
+  </div>
+</div>
+
+<!-- Chapter Clear / Victory Modal -->
+<div id="clearModal" class="modal-backdrop">
+  <div class="modal-card" style="text-align:center;">
+    <div style="margin:0 auto;width:20px;height:20px;border:2px solid #d97c6b;transform:rotate(45deg);"></div>
+    <div id="clearTitle" class="modal-title">圣坛已鸣响</div>
+    <div id="clearSub" class="modal-sub">光线在不可能的转折处重新交汇。</div>
+    <button id="btnNextChapter" class="modal-btn">前往下一重境</button>
+    <button id="btnReplayChapter" class="modal-btn ghost">留在此章重游</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. AUDIO ENGINE (100% Web Audio API pentatonic chimes, zero external files)
+  // =========================================================================
+  const AudioEngine = (() => {
+    let ctx = null;
+    let enabled = true;
+    const SCALE = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00];
+
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playTone(freq, dur = 0.28, type = 'sine', gainPeak = 0.08, delay = 0) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    return {
+      unlock: () => ensure(),
+      isEnabled: () => enabled,
+      toggle: () => {
+        enabled = !enabled;
+        if (enabled) playTone(587.33, 0.2, 'sine', 0.06);
+        return enabled;
+      },
+      step: (idx) => playTone(SCALE[idx % 5] * 0.5, 0.12, 'triangle', 0.035),
+      click: () => playTone(440, 0.14, 'sine', 0.05),
+      rotate: () => {
+        playTone(329.63, 0.22, 'triangle', 0.055, 0);
+        playTone(493.88, 0.25, 'sine', 0.04, 0.04);
+      },
+      slide: () => playTone(369.99, 0.16, 'triangle', 0.045),
+      switchOn: () => {
+        playTone(440.00, 0.45, 'sine', 0.07, 0);
+        playTone(659.25, 0.55, 'sine', 0.06, 0.08);
+        playTone(880.00, 0.70, 'triangle', 0.04, 0.16);
+      },
+      opticalAlign: () => {
+        playTone(587.33, 0.5, 'sine', 0.06, 0);
+        playTone(739.99, 0.6, 'sine', 0.055, 0.07);
+        playTone(880.00, 0.85, 'sine', 0.05, 0.14);
+      },
+      victory: () => {
+        [0, 2, 4, 5, 7, 8].forEach((n, i) => {
+          playTone(SCALE[n], 0.9, 'sine', 0.065, i * 0.11);
+        });
+      }
+    };
+  })();
+
+  // =========================================================================
+  // 2. ISOMETRIC MATH & PAINTER'S ENGINE
+  // =========================================================================
+  const COS30 = 0.8660254037844386;
+
+  function projectRaw(x, y, z, cx, cy, S) {
+    return {
+      sx: cx + (x - y) * COS30 * S,
+      sy: cy + (x + y) * 0.5 * S - z * S
+    };
+  }
+
+  function poly(ctx, pts, fill, stroke, lineWidth = 0.9) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].sx, pts[0].sy);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  // Generate subtle gouache paper-grain offscreen canvas once
+  const grainCanvas = document.createElement('canvas');
+  grainCanvas.width = 128;
+  grainCanvas.height = 128;
+  {
+    const gctx = grainCanvas.getContext('2d');
+    const img = gctx.createImageData(128, 128);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 115 + Math.floor(Math.random() * 55);
+      img.data[i] = v;
+      img.data[i + 1] = v;
+      img.data[i + 2] = v;
+      img.data[i + 3] = 16;
+    }
+    gctx.putImageData(img, 0, 0);
+  }
+
+  // =========================================================================
+  // 3. CHAPTER DEFINITIONS (5 Provably Solvable Escher Monuments)
+  // =========================================================================
+  const CHAPTERS = [
+    // -----------------------------------------------------------------------
+    // CHAPTER I: THE SILENT GATE (Introduces walk + crank bridge + switch)
+    // -----------------------------------------------------------------------
+    {
+      id: 1,
+      roman: 'CHAPTER I',
+      name: '寂静之门',
+      en: 'THE SILENT GATE',
+      hint: '先向近处转动石桥去踩下金色踏板，再转往右上方攀登圣坛。',
+      guide: '轻触石阶行走 · 点击或拖动下方转轮旋转石桥',
+      palette: {
+        skyTop: '#df7d72',
+        skyMid: '#f2b199',
+        skyBot: '#f8dccb',
+        waterTop: '#7ea2a8',
+        waterBot: '#4c6d75',
+        top: '#fbf5ee',
+        left: '#e7bfb0',
+        right: '#b97e75',
+        accent: '#f0c97a',
+        edge: 'rgba(255,255,255,0.34)',
+        darkAccent: '#554959',
+        swatch: '#e88e7c',
+        textDark: false
+      },
+      startId: 'c1_start',
+      goalId: 'c1_altar',
+      staticBlocks: [
+        // Decorative spires & piers
+        { id: 'c1_p0', x: 0, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c1_p1', x: 3, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c1_p2', x: 6, y: -2, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c1_dec_tower', x: 6, y: -3, z: -1, h: 3.2, type: 'tower', walkable: false, windowSide: 'left' },
+        { id: 'c1_dec_spire', x: 6, y: -3, z: 2.2, h: 1.5, type: 'spire', walkable: false },
+        // Start & West walkway
+        { id: 'c1_start', x: 0, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true },
+        { id: 'c1_w1', x: 1, y: 0, z: 0, h: 1, type: 'block', walkable: true, deco: 'archRight' },
+        { id: 'c1_w2', x: 2, y: 0, z: 0, h: 1, type: 'block', walkable: true },
+        // Switch Island (South)
+        { id: 'c1_sw', x: 3, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+      ],
+      cranks: [
+        {
+          id: 'crank1',
+          pivot: { x: 3, y: 0, z: 0 },
+          pivotWalkable: true,
+          pivotId: 'c1_crank_pivot',
+          initialState: 0,
+          states: [0, 1], // 0: +y (0 deg), 1: +x (-90 deg)
+          arms: [
+            { id: 'c1_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true },
+            { id: 'c1_arm2', dx: 0, dy: 2, dz: 0, type: 'block', walkable: true }
+          ]
+        }
+      ],
+      sliders: [],
+      elevators: [
+        {
+          id: 'elev1',
+          triggeredBy: 'sw1',
+          dzActive: 1,
+          blocks: [
+            { id: 'c1_e_p0', x: 6, y: 0, z: -3, h: 2, type: 'pillar', walkable: false },
+            { id: 'c1_e_land', x: 6, y: 0, z: -1, h: 1, type: 'block', walkable: true },
+            { id: 'c1_e_stair', x: 6, y: -1, z: -1, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c1_altar', x: 6, y: -2, z: 0, h: 1, type: 'altar', walkable: true }
+          ]
+        }
+      ],
+      opticalLinks: []
+    },
+
+    // -----------------------------------------------------------------------
+    // CHAPTER II: ILLUSION BRIDGE (True Escher (x+k, y+k, z+k) optical bridge!)
+    // -----------------------------------------------------------------------
+    {
+      id: 2,
+      roman: 'CHAPTER II',
+      name: '错视之桥',
+      en: 'ILLUSION BRIDGE',
+      hint: '先踩踏板将悬空圣殿升起一级，再将悬臂转往右上，高低错位将在视线里拼接。',
+      guide: '错视机制：不同深度的石阶在等轴视角下可首尾相连',
+      palette: {
+        skyTop: '#4e8a8d',
+        skyMid: '#91c2bf',
+        skyBot: '#d9eae3',
+        waterTop: '#3e6e74',
+        waterBot: '#294c53',
+        top: '#fbfaf5',
+        left: '#bddad5',
+        right: '#7daaa8',
+        accent: '#e7bd67',
+        edge: 'rgba(255,255,255,0.38)',
+        darkAccent: '#2f454b',
+        swatch: '#6eb3ae',
+        textDark: false
+      },
+      startId: 'c2_start',
+      goalId: 'c2_altar',
+      staticBlocks: [
+        { id: 'c2_p0', x: 0, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c2_p1', x: 2, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c2_dec1', x: 0, y: -1, z: 0, h: 2.8, type: 'tower', walkable: false, windowSide: 'right' },
+        { id: 'c2_dec1_sp', x: 0, y: -1, z: 2.8, h: 1.3, type: 'spire', walkable: false },
+
+        { id: 'c2_start', x: 0, y: 2, z: 0, h: 1, type: 'block', walkable: true },
+        { id: 'c2_w1', x: 0, y: 1, z: 0, h: 1, type: 'block', walkable: true },
+        { id: 'c2_w2', x: 0, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true },
+        { id: 'c2_w3', x: 1, y: 0, z: 0, h: 1, type: 'block', walkable: true },
+        { id: 'c2_sw', x: 2, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+      ],
+      cranks: [
+        {
+          id: 'crank1',
+          pivot: { x: 2, y: 0, z: 0 },
+          pivotWalkable: true,
+          pivotId: 'c2_crank_pivot',
+          initialState: 0,
+          states: [0, 1], // 0: +y (switch), 1: +x (optical bridge)
+          arms: [
+            { id: 'c2_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true },
+            { id: 'c2_arm2', dx: 0, dy: 2, dz: 0, type: 'block', walkable: true }
+          ]
+        }
+      ],
+      sliders: [],
+      elevators: [
+        {
+          id: 'elev1',
+          triggeredBy: 'sw1',
+          dzActive: 1, // raises from z=1 to z=2, matching (5,0,0) + (2,2,2) = (7,2,2)
+          blocks: [
+            { id: 'c2_plumb', x: 7, y: 2, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
+            { id: 'c2_opt_in', x: 7, y: 2, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c2_stair', x: 7, y: 1, z: 1, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c2_up1', x: 7, y: 0, z: 2, h: 1, type: 'block', walkable: true },
+            { id: 'c2_altar', x: 6, y: 0, z: 2, h: 1, type: 'altar', walkable: true },
+            { id: 'c2_back_spire', x: 6, y: -1, z: 2, h: 2.2, type: 'tower', walkable: false },
+            { id: 'c2_back_cap', x: 6, y: -1, z: 4.2, h: 1.1, type: 'spire', walkable: false }
+          ]
+        }
+      ],
+      opticalLinks: [
+        {
+          id: 'opt_c2',
+          fromId: 'c2_arm2',
+          toId: 'c2_opt_in',
+          // Exact Escher match when crank1 is at state 1 (+x -> (4,0,0)) and elev1 is raised (+1 -> (7,2,2))
+          condition: (st) => st.cranks.crank1 === 1 && st.elevs.elev1 === 1
+        }
+      ]
+    },
+
+    // -----------------------------------------------------------------------
+    // CHAPTER III: SLIDING TOTEM (Draggable stone totem + rising temple stairs)
+    // -----------------------------------------------------------------------
+    {
+      id: 3,
+      roman: 'CHAPTER III',
+      name: '潮汐方尖',
+      en: 'SLIDING TOTEM',
+      hint: '先搭方尖碑前往中央岛开启踏板，唤醒水下圣阶后，再乘方尖碑渡往右岸。',
+      guide: '沿着水面轨道拖动或轻触金色方尖碑 · 可载人渡水',
+      palette: {
+        skyTop: '#a65d68',
+        skyMid: '#d99890',
+        skyBot: '#f5d2be',
+        waterTop: '#56647a',
+        waterBot: '#364154',
+        top: '#fcf4ea',
+        left: '#e6b8a2',
+        right: '#a96c69',
+        accent: '#f2c166',
+        edge: 'rgba(255,255,255,0.34)',
+        darkAccent: '#483b49',
+        swatch: '#d6847e',
+        textDark: false
+      },
+      startId: 'c3_start',
+      goalId: 'c3_altar',
+      staticBlocks: [
+        { id: 'c3_p0', x: 0, y: 1, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c3_p1', x: 3, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c3_dec1', x: 2, y: -2, z: -1, h: 3.4, type: 'tower', walkable: false, windowSide: 'right' },
+        { id: 'c3_dec1_sp', x: 2, y: -2, z: 2.4, h: 1.4, type: 'spire', walkable: false },
+
+        // West Start Pier
+        { id: 'c3_start', x: 0, y: 1, z: 0, h: 1, type: 'block', walkable: true, arch: true },
+        { id: 'c3_w1', x: 1, y: 1, z: 0, h: 1, type: 'block', walkable: true },
+        // Center Switch Island
+        { id: 'c3_mid1', x: 3, y: 1, z: 0, h: 1, type: 'block', walkable: true },
+        { id: 'c3_sw', x: 3, y: 0, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+      ],
+      cranks: [],
+      sliders: [
+        {
+          id: 'totem1',
+          axis: 'x',
+          baseX: 1,
+          baseY: 2,
+          baseZ: 0,
+          minStep: 0, // x = 1
+          maxStep: 4, // x = 5
+          initialStep: 0,
+          rideable: true,
+          blocks: [
+            { id: 'c3_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.6, type: 'totem', walkable: true }
+          ]
+        }
+      ],
+      elevators: [
+        {
+          id: 'elev1',
+          triggeredBy: 'sw1',
+          dzActive: 2, // rises from z = -2 (submerged) up to z = 0
+          blocks: [
+            { id: 'c3_e_p1', x: 5, y: 1, z: -4, h: 2, type: 'pillar', walkable: false },
+            { id: 'c3_e_land', x: 5, y: 1, z: -2, h: 1, type: 'block', walkable: true },
+            { id: 'c3_e_st1', x: 5, y: 0, z: -2, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c3_e_mid', x: 5, y: -1, z: -1, h: 1, type: 'block', walkable: true },
+            { id: 'c3_e_st2', x: 5, y: -2, z: -1, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c3_e_hi', x: 5, y: -3, z: 0, h: 1, type: 'block', walkable: true },
+            { id: 'c3_altar', x: 4, y: -3, z: 0, h: 1, type: 'altar', walkable: true }
+          ]
+        }
+      ],
+      opticalLinks: []
+    },
+
+    // -----------------------------------------------------------------------
+    // CHAPTER IV: MIRROR TOWER (Dual Cranks + Moonlit Escher Sky Bridge)
+    // -----------------------------------------------------------------------
+    {
+      id: 4,
+      roman: 'CHAPTER IV',
+      name: '镜塔回廊',
+      en: 'MIRROR TOWER',
+      hint: '先跨过第一座转桥激活月光踏板升起高塔，再旋转双桥拼合虚空之隙。',
+      guide: '星夜双转轮：依次调整两座机关桥的角度以拼合月光阶梯',
+      palette: {
+        skyTop: '#242748',
+        skyMid: '#484a77',
+        skyBot: '#8f84aa',
+        waterTop: '#2a2e4d',
+        waterBot: '#181a30',
+        top: '#f4f0fa',
+        left: '#b8b2d6',
+        right: '#746c99',
+        accent: '#f7dc93',
+        edge: 'rgba(255,255,255,0.34)',
+        darkAccent: '#25233c',
+        swatch: '#6d6999',
+        stars: true,
+        textDark: false
+      },
+      startId: 'c4_start',
+      goalId: 'c4_altar',
+      staticBlocks: [
+        { id: 'c4_p0', x: 0, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c4_p1', x: 1, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c4_p2', x: 3, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c4_dec_spire', x: 0, y: -1, z: 0, h: 3.1, type: 'tower', walkable: false },
+        { id: 'c4_dec_cap', x: 0, y: -1, z: 3.1, h: 1.3, type: 'spire', walkable: false },
+
+        { id: 'c4_start', x: 0, y: 2, z: 0, h: 1, type: 'block', walkable: true, arch: true },
+        { id: 'c4_sw', x: 1, y: 0, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
+        { id: 'c4_mid', x: 3, y: 2, z: 0, h: 1, type: 'block', walkable: true, deco: 'archLeft' },
+        { id: 'c4_obs', x: 3, y: 0, z: 0, h: 1, type: 'block', walkable: true }
+      ],
+      cranks: [
+        {
+          id: 'crankA',
+          pivot: { x: 1, y: 2, z: 0 },
+          pivotWalkable: true,
+          pivotId: 'c4_pivA',
+          initialState: 0,
+          states: [0, 3], // 0: +y? Let's define local arm (0,-1) -> state 0 is -y -> (1,1,0); state 3 (+90 deg CCW = +x): (0,-1) rotated +90: (-(-1), 0) = (1,0) -> (2,2,0)!
+          // Use explicit custom states angleDeg! Let states store degrees cleanly!
+          stateAngles: [0, 90],
+          arms: [
+            { id: 'c4_armA', dx: 0, dy: -1, dz: 0, type: 'block', walkable: true }
+          ]
+        },
+        {
+          id: 'crankB',
+          pivot: { x: 3, y: 1, z: 0 },
+          pivotWalkable: true,
+          pivotId: 'c4_pivB',
+          initialState: 0,
+          stateAngles: [0, 90], // 0 deg: (0,-1)->(3,0,0)? Wait: (3,0,0) overlaps c4_obs if c4_obs is static! Remove static c4_obs and keep crankB decorative or swap!
+          arms: [
+            { id: 'c4_armB', dx: 0, dy: -1, dz: 0, type: 'block', walkable: true }
+          ]
+        }
+      ],
+      elevators: [
+        {
+          id: 'elev1',
+          triggeredBy: 'sw1',
+          dzActive: 2, // raises (7,3,0) up to (7,3,2), matching (5,1,0) + (2,2,2)
+          blocks: [
+            { id: 'c4_plumb', x: 7, y: 3, z: -0.9, h: 0.9, type: 'pendant', walkable: false },
+            { id: 'c4_opt_in', x: 7, y: 3, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c4_st', x: 7, y: 2, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c4_up', x: 7, y: 1, z: 1, h: 1, type: 'block', walkable: true },
+            { id: 'c4_altar', x: 6, y: 1, z: 1, h: 1, type: 'altar', walkable: true }
+          ]
+        }
+      ],
+      sliders: [],
+      opticalLinks: [
+        {
+          id: 'opt_c4',
+          fromId: 'c4_armB',
+          toId: 'c4_opt_in',
+          // Wait: check angle 90 for dx=0, dy=-1: x' = 0 - (-1)*1 = +1 -> (4, 1, 0)!
+          // Its +x neighbor is (5, 1, 0), + (2,2,2) = (7, 3, 2)!
+          condition: (st) => st.cranks.crankB === 1 && st.elevs.elev1 === 1
+        }
+      ]
+    },
+
+    // -----------------------------------------------------------------------
+    // CHAPTER V: THE MONUMENT (Totem + Submerged Crank + 2 Switches + Sky Altar)
+    // -----------------------------------------------------------------------
+    {
+      id: 5,
+      roman: 'CHAPTER V',
+      name: '层积圣殿',
+      en: 'THE MONUMENT',
+      hint: '先借方尖碑唤醒水下转桥，登桥左转踩下第二踏板，再旋转桥臂以错视登顶。',
+      guide: '终章 · 结合滑移方尖、旋转转桥与视错觉天梯',
+      palette: {
+        skyTop: '#3e5e96',
+        skyMid: '#9ab0d6',
+        skyBot: '#f8d8b5',
+        waterTop: '#4e6f98',
+        waterBot: '#2a4166',
+        top: '#fffdf8',
+        left: '#e7d5cc',
+        right: '#a995a4',
+        accent: '#f1bd56',
+        edge: 'rgba(255,255,255,0.42)',
+        darkAccent: '#363b54',
+        swatch: '#e5b36d',
+        textDark: false
+      },
+      startId: 'c5_start',
+      goalId: 'c5_altar',
+      staticBlocks: [
+        { id: 'c5_p0', x: 0, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c5_p1', x: 2, y: 4, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c5_p2', x: 3, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c5_p3', x: 1, y: 1, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c5_dec', x: 0, y: -1, z: -1, h: 4.5, type: 'tower', walkable: false, windowSide: 'right' },
+        { id: 'c5_dec_sp', x: 0, y: -1, z: 3.5, h: 1.5, type: 'spire', walkable: false },
+
+        { id: 'c5_start', x: 0, y: 3, z: 0, h: 1, type: 'block', walkable: true, arch: true },
+        { id: 'c5_sw1', x: 2, y: 4, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
+        { id: 'c5_court', x: 3, y: 2, z: 0, h: 1, type: 'block', walkable: true },
+        { id: 'c5_sw2', x: 1, y: 1, z: 0, h: 1, type: 'switch', switchId: 'sw2', walkable: true }
+      ],
+      sliders: [
+        {
+          id: 'totem1',
+          axis: 'x',
+          baseX: 1,
+          baseY: 3,
+          baseZ: 0,
+          minStep: 0, // x = 1
+          maxStep: 2, // x = 3
+          initialStep: 0,
+          rideable: true,
+          blocks: [
+            { id: 'c5_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.6, type: 'totem', walkable: true }
+          ]
+        }
+      ],
+      cranks: [
+        {
+          id: 'crank1',
+          pivot: { x: 3, y: 1, z: -1 },
+          dzElevator: { triggeredBy: 'sw1', dzActive: 1 }, // rises from z=-1 to z=0!
+          pivotWalkable: true,
+          pivotId: 'c5_piv1',
+          initialState: 0,
+          stateAngles: [0, 180], // 0: (-1,0)->(2,1) connects to sw2 at (1,1); 180: (+1,0)->(4,1) optical bridge!
+          arms: [
+            { id: 'c5_arm1', dx: -1, dy: 0, dz: 0, type: 'block', walkable: true }
+          ]
+        }
+      ],
+      elevators: [
+        {
+          id: 'elev2',
+          triggeredBy: 'sw2',
+          dzActive: 2, // raises (7,3,0) to (7,3,2), matching (5,1,0) + (2,2,2)!
+          blocks: [
+            { id: 'c5_plumb', x: 7, y: 3, z: -0.9, h: 0.9, type: 'pendant', walkable: false },
+            { id: 'c5_opt_in', x: 7, y: 3, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c5_st', x: 7, y: 2, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c5_up1', x: 7, y: 1, z: 1, h: 1, type: 'block', walkable: true },
+            { id: 'c5_up2', x: 6, y: 1, z: 1, h: 1, type: 'block', walkable: true, arch: true },
+            { id: 'c5_altar', x: 5, y: 1, z: 1, h: 1, type: 'altar', walkable: true }
+          ]
+        }
+      ],
+      opticalLinks: [
+        {
+          id: 'opt_c5',
+          fromId: 'c5_arm1',
+          toId: 'c5_opt_in',
+          condition: (st) => st.switches.sw1 && st.switches.sw2 && st.cranks.crank1 === 1
+        }
+      ]
+    }
+  ];
+
+  // Clean up c4_obs overlap with crankB state 0: replace c4_obs with a distant moon pillar so crankB swings freely!
+  CHAPTERS[3].staticBlocks = CHAPTERS[3].staticBlocks.filter(b => b.id !== 'c4_obs');
+  CHAPTERS[3].staticBlocks.push(
+    { id: 'c4_dec_p', x: 4, y: -2, z: -1, h: 3.5, type: 'tower', walkable: false },
+    { id: 'c4_dec_p_sp', x: 4, y: -2, z: 2.5, h: 1.2, type: 'spire', walkable: false }
+  );
+
+  // =========================================================================
+  // 4. WORLD GRAPH & MECHANISM EVALUATOR (Pure functions, shared with solver)
+  // =========================================================================
+  function rotateOffset(dx, dy, angleDeg) {
+    const rad = angleDeg * Math.PI / 180;
+    const c = Math.cos(rad);
+    const s = Math.sin(rad);
+    return {
+      dx: Math.round(dx * c - dy * s),
+      dy: Math.round(dx * s + dy * c)
+    };
+  }
+
+  function rotateOffsetContinuous(dx, dy, angleDeg) {
+    const rad = angleDeg * Math.PI / 180;
+    const c = Math.cos(rad);
+    const s = Math.sin(rad);
+    return {
+      dx: dx * c - dy * s,
+      dy: dx * s + dy * c
+    };
+  }
+
+  function buildWorld(chapter, animState, logicalState = state.logical) {
+    const blocks = [];
+    const byId = new Map();
+
+    // 1. Static blocks
+    for (const b of chapter.staticBlocks) {
+      const item = { ...b, group: 'static' };
+      blocks.push(item);
+      byId.set(item.id, item);
+    }
+
+    // 2. Sliders
+    for (const sl of chapter.sliders) {
+      const curStep = animState.sliderSteps[sl.id];
+      const ox = sl.axis === 'x' ? curStep : 0;
+      const oy = sl.axis === 'y' ? curStep : 0;
+      for (const sb of sl.blocks) {
+        const item = {
+          ...sb,
+          x: sl.baseX + ox + sb.dx,
+          y: sl.baseY + oy + sb.dy,
+          z: sl.baseZ + sb.dz,
+          group: 'slider',
+          mechId: sl.id
+        };
+        blocks.push(item);
+        byId.set(item.id, item);
+      }
+    }
+
+    // 3. Cranks
+    for (const cr of chapter.cranks) {
+      const dz = cr.dzElevator ? animState.crankElevDz[cr.id] : 0;
+      const pz = cr.pivot.z + dz;
+      const piv = {
+        id: cr.pivotId,
+        x: cr.pivot.x,
+        y: cr.pivot.y,
+        z: pz,
+        h: 1,
+        type: 'crankPivot',
+        walkable: cr.pivotWalkable,
+        crankId: cr.id,
+        group: 'crank'
+      };
+      blocks.push(piv);
+      byId.set(piv.id, piv);
+
+      const angleDeg = animState.crankAngles[cr.id];
+      for (const arm of cr.arms) {
+        const rot = rotateOffsetContinuous(arm.dx, arm.dy, angleDeg);
+        const item = {
+          ...arm,
+          x: cr.pivot.x + rot.dx,
+          y: cr.pivot.y + rot.dy,
+          z: pz + (arm.dz || 0),
+          h: arm.h || 1,
+          crankId: cr.id,
+          group: 'crankArm'
+        };
+        blocks.push(item);
+        byId.set(item.id, item);
+      }
+    }
+
+    // 4. Elevators
+    for (const el of chapter.elevators) {
+      const dz = animState.elevDz[el.id];
+      for (const eb of el.blocks) {
+        const item = {
+          ...eb,
+          z: eb.z + dz,
+          group: 'elevator',
+          mechId: el.id
+        };
+        blocks.push(item);
+        byId.set(item.id, item);
+      }
+    }
+
+    // Walkable surface height for a block
+    function walkPos(b) {
+      if (b.type === 'stair') {
+        return { x: b.x, y: b.y, z: b.z + b.h + 0.5 };
+      }
+      return { x: b.x, y: b.y, z: b.z + b.h };
+    }
+
+    // End connection elevations for stairs & blocks
+    function connectionsAtSide(b, dir) {
+      if (!b.walkable) return null;
+      if (b.type !== 'stair') {
+        return b.z + b.h;
+      }
+      // Stair has low end on opposite of dir, high end on dir
+      if (b.dir === dir) return b.z + b.h + 1;
+      const opp = { '+x': '-x', '-x': '+x', '+y': '-y', '-y': '+y' }[b.dir];
+      if (opp === dir) return b.z + b.h;
+      return null;
+    }
+
+    // Build adjacency graph ONLY if mechanisms are settled near integers
+    const adj = new Map();
+    const walkables = blocks.filter(b => b.walkable);
+    for (const b of walkables) adj.set(b.id, []);
+
+    const DIRS = [
+      { dx: 1, dy: 0, dir: '+x', opp: '-x' },
+      { dx: -1, dy: 0, dir: '-x', opp: '+x' },
+      { dx: 0, dy: 1, dir: '+y', opp: '-y' },
+      { dx: 0, dy: -1, dir: '-y', opp: '+y' }
+    ];
+
+    for (let i = 0; i < walkables.length; i++) {
+      const a = walkables[i];
+      for (let j = i + 1; j < walkables.length; j++) {
+        const b = walkables[j];
+        const ddx = b.x - a.x;
+        const ddy = b.y - a.y;
+        for (const d of DIRS) {
+          if (Math.abs(ddx - d.dx) < 0.05 && Math.abs(ddy - d.dy) < 0.05) {
+            const za = connectionsAtSide(a, d.dir);
+            const zb = connectionsAtSide(b, d.opp);
+            if (za !== null && zb !== null && Math.abs(za - zb) < 0.05) {
+              adj.get(a.id).push({ to: b.id, optical: false });
+              adj.get(b.id).push({ to: a.id, optical: false });
+            }
+          }
+        }
+      }
+    }
+
+    // Optical links
+    const activeOpticals = [];
+    for (const ol of chapter.opticalLinks) {
+      if (ol.condition(logicalState)) {
+        const fromB = byId.get(ol.fromId);
+        const toB = byId.get(ol.toId);
+        if (fromB && toB && adj.has(fromB.id) && adj.has(toB.id)) {
+          adj.get(fromB.id).push({ to: toB.id, optical: true });
+          adj.get(toB.id).push({ to: fromB.id, optical: true });
+          activeOpticals.push({ fromB, toB, id: ol.id });
+        }
+      }
+    }
+
+    return { blocks, byId, adj, walkPos, activeOpticals };
+  }
+
+  function findPath(adj, startId, goalId) {
+    if (startId === goalId) return [];
+    const q = [[{ id: startId, optical: false }]];
+    const seen = new Set([startId]);
+    while (q.length) {
+      const path = q.shift();
+      const cur = path[path.length - 1].id;
+      const neighbors = adj.get(cur) || [];
+      for (const e of neighbors) {
+        if (seen.has(e.to)) continue;
+        seen.add(e.to);
+        const nextPath = path.concat({ id: e.to, optical: e.optical });
+        if (e.to === goalId) return nextPath.slice(1);
+        q.push(nextPath);
+      }
+    }
+    return null;
+  }
+
+  // =========================================================================
+  // 5. GAME STATE & RENDERING
+  // =========================================================================
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+  function resize() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const state = {
+    mode: 'title', // 'title' | 'playing' | 'won'
+    chapterIdx: 0,
+    cleared: new Set(),
+    playerTileId: null,
+    walkQueue: [],
+    walkSeg: null, // { fromId, toId, optical, t, dur }
+    idleTime: 0,
+    logical: { cranks: {}, sliders: {}, switches: {}, elevs: {} },
+    anim: {
+      crankAngles: {},
+      crankTargets: {},
+      sliderSteps: {},
+      sliderTargets: {},
+      elevDz: {},
+      crankElevDz: {}
+    },
+    particles: [],
+    ripples: [],
+    seamGlows: [],
+    cam: { cx: viewW / 2, cy: viewH * 0.56, S: 36 },
+    drag: null,
+    wasOpticalActive: new Set()
+  };
+
+  // Ambient clouds & stars
+  const clouds = Array.from({ length: 6 }, (_, i) => ({
+    x: (i / 6) * 1.2 - 0.1,
+    y: 0.12 + (i % 3) * 0.09 + Math.random() * 0.04,
+    w: 0.16 + Math.random() * 0.14,
+    h: 12 + Math.random() * 10,
+    speed: 0.004 + Math.random() * 0.005,
+    alpha: 0.16 + Math.random() * 0.14
+  }));
+  const stars = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.58,
+    r: 0.8 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  function computeCamera(chapter) {
+    // Include max extents across all mechanisms so screen never jumps!
+    let minSx = Infinity, maxSx = -Infinity, minSy = Infinity, maxSy = -Infinity;
+    const sampleBox = (x, y, z, h = 1) => {
+      for (const dx of [-0.55, 0.55]) {
+        for (const dy of [-0.55, 0.55]) {
+          for (const dz of [0, h]) {
+            const p = projectRaw(x + dx, y + dy, z + dz, 0, 0, 1);
+            minSx = Math.min(minSx, p.sx);
+            maxSx = Math.max(maxSx, p.sx);
+            minSy = Math.min(minSy, p.sy);
+            maxSy = Math.max(maxSy, p.sy);
+          }
+        }
+      }
+    };
+    for (const b of chapter.staticBlocks) {
+      sampleBox(b.x, b.y, b.z, b.h || 1);
+    }
+    for (const sl of chapter.sliders) {
+      for (const step of [sl.minStep, sl.maxStep]) {
+        const ox = sl.axis === 'x' ? step : 0;
+        const oy = sl.axis === 'y' ? step : 0;
+        sampleBox(sl.baseX + ox, sl.baseY + oy, sl.baseZ, 1.2);
+      }
+    }
+    for (const cr of chapter.cranks) {
+      const angles = cr.stateAngles || [0, -90];
+      const dzMax = cr.dzElevator ? cr.dzElevator.dzActive : 0;
+      for (const ang of angles) {
+        sampleBox(cr.pivot.x, cr.pivot.y, cr.pivot.z + dzMax, 1);
+        for (const a of cr.arms) {
+          const r = rotateOffset(a.dx, a.dy, ang);
+          sampleBox(cr.pivot.x + r.dx, cr.pivot.y + r.dy, cr.pivot.z + dzMax, 1);
+        }
+      }
+    }
+    for (const el of chapter.elevators) {
+      for (const dz of [0, el.dzActive]) {
+        for (const eb of el.blocks) {
+          sampleBox(eb.x, eb.y, eb.z + dz, eb.h || 1);
+        }
+      }
+    }
+
+    const spanX = Math.max(4, maxSx - minSx + 0.8);
+    const spanY = Math.max(4, maxSy - minSy + 1.4);
+    const availW = viewW * 0.80;
+    const availH = viewH * 0.58;
+    const S = Math.max(20, Math.min(50, Math.min(availW / spanX, availH / spanY)));
+    const midX = (minSx + maxSx) * 0.5;
+    const midY = (minSy + maxSy) * 0.5;
+    state.cam.S = S;
+    state.cam.cx = viewW * 0.5 - midX * S;
+    state.cam.cy = viewH * 0.50 - midY * S;
+  }
+
+  function loadChapter(idx, solvedPreview = false) {
+    state.chapterIdx = idx;
+    const ch = CHAPTERS[idx];
+    state.playerTileId = ch.startId;
+    state.walkQueue = [];
+    state.walkSeg = null;
+    state.particles = [];
+    state.ripples = [];
+    state.seamGlows = [];
+    state.wasOpticalActive = new Set();
+
+    state.logical = { cranks: {}, sliders: {}, switches: {}, elevs: {} };
+    state.anim = {
+      crankAngles: {},
+      crankTargets: {},
+      sliderSteps: {},
+      sliderTargets: {},
+      elevDz: {},
+      crankElevDz: {}
+    };
+
+    for (const cr of ch.cranks) {
+      const stIdx = solvedPreview ? 1 : cr.initialState;
+      const angs = cr.stateAngles || [0, -90];
+      state.logical.cranks[cr.id] = stIdx;
+      state.anim.crankAngles[cr.id] = angs[stIdx];
+      state.anim.crankTargets[cr.id] = angs[stIdx];
+      if (cr.dzElevator) {
+        const dz = solvedPreview ? cr.dzElevator.dzActive : 0;
+        state.anim.crankElevDz[cr.id] = dz;
+      }
+    }
+    for (const sl of ch.sliders) {
+      const stp = solvedPreview ? sl.maxStep : sl.initialStep;
+      state.logical.sliders[sl.id] = stp;
+      state.anim.sliderSteps[sl.id] = stp;
+      state.anim.sliderTargets[sl.id] = stp;
+    }
+    for (const b of ch.staticBlocks) {
+      if (b.switchId) state.logical.switches[b.switchId] = solvedPreview;
+    }
+    for (const el of ch.elevators) {
+      state.logical.elevs[el.id] = solvedPreview ? 1 : 0;
+      state.anim.elevDz[el.id] = solvedPreview ? el.dzActive : 0;
+    }
+
+    if (solvedPreview) {
+      // Place traveler right before the optical seam or mid-bridge so screenshot tells the story!
+      const world = buildWorld(ch, state.anim, state.logical);
+      for (const ol of ch.opticalLinks) {
+        if (world.byId.has(ol.fromId)) {
+          state.playerTileId = ol.fromId;
+        }
+      }
+    }
+
+    computeCamera(ch);
+    updateHUD();
+  }
+
+  // UI Refs
+  const titleOverlay = document.getElementById('titleOverlay');
+  const hud = document.getElementById('hud');
+  const hudChapterNum = document.getElementById('hudChapterNum');
+  const hudChapterName = document.getElementById('hudChapterName');
+  const toastEl = document.getElementById('toast');
+  const guideLineEl = document.getElementById('guideLine');
+  const chapterModal = document.getElementById('chapterModal');
+  const chapterListEl = document.getElementById('chapterList');
+  const clearModal = document.getElementById('clearModal');
+  const clearTitle = document.getElementById('clearTitle');
+  const clearSub = document.getElementById('clearSub');
+  const btnNextChapter = document.getElementById('btnNextChapter');
+
+  let toastTimer = null;
+  function showToast(msg, duration = 2600) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+  }
+
+  function updateHUD() {
+    const ch = CHAPTERS[state.chapterIdx];
+    hudChapterNum.textContent = ch.roman + ' · ' + ch.en;
+    hudChapterName.textContent = ch.name;
+    guideLineEl.textContent = ch.guide;
+    guideLineEl.style.opacity = '1';
+  }
+
+  function openChapterList() {
+    chapterListEl.innerHTML = '';
+    CHAPTERS.forEach((ch, idx) => {
+      const row = document.createElement('div');
+      row.className = 'chapter-item' + (idx === state.chapterIdx && state.mode !== 'title' ? ' current' : '');
+      const cleared = state.cleared.has(ch.id);
+      row.innerHTML = `
+        <div class="ci-left">
+          <div class="ci-swatch" style="background:${ch.palette.swatch}"></div>
+          <div>
+            <div class="ci-title">${ch.roman.replace('CHAPTER ', '')} · ${ch.name}</div>
+            <div class="ci-en">${ch.en}</div>
+          </div>
+        </div>
+        <div class="ci-status">${cleared ? '✦ 已共鸣' : '进入 →'}</div>
+      `;
+      row.addEventListener('click', () => {
+        AudioEngine.click();
+        chapterModal.classList.remove('open');
+        startPlaying(idx);
+      });
+      chapterListEl.appendChild(row);
+    });
+    chapterModal.classList.add('open');
+  }
+
+  function startPlaying(idx) {
+    AudioEngine.unlock();
+    titleOverlay.classList.remove('active');
+    setTimeout(() => {
+      if (state.mode === 'playing') titleOverlay.style.display = 'none';
+    }, 550);
+    hud.classList.remove('hidden');
+    clearModal.classList.remove('open');
+    state.mode = 'playing';
+    loadChapter(idx, false);
+  }
+
+  document.getElementById('btnStart').addEventListener('click', () => {
+    AudioEngine.click();
+    startPlaying(0);
+  });
+  document.getElementById('btnTitleChapters').addEventListener('click', () => {
+    AudioEngine.unlock();
+    AudioEngine.click();
+    openChapterList();
+  });
+  document.getElementById('chapterBadge').addEventListener('click', () => {
+    AudioEngine.click();
+    openChapterList();
+  });
+  document.getElementById('btnCloseChapters').addEventListener('click', () => {
+    AudioEngine.click();
+    chapterModal.classList.remove('open');
+  });
+  document.getElementById('btnHint').addEventListener('click', () => {
+    AudioEngine.click();
+    showToast(CHAPTERS[state.chapterIdx].hint, 3800);
+  });
+  document.getElementById('btnReset').addEventListener('click', () => {
+    AudioEngine.click();
+    loadChapter(state.chapterIdx, false);
+    showToast('空间已复位', 1500);
+  });
+  document.getElementById('btnAudio').addEventListener('click', (e) => {
+    const on = AudioEngine.toggle();
+    e.currentTarget.style.opacity = on ? '1' : '0.45';
+    showToast(on ? '音律已开启' : '已静音', 1400);
+  });
+  btnNextChapter.addEventListener('click', () => {
+    AudioEngine.click();
+    clearModal.classList.remove('open');
+    if (state.chapterIdx < CHAPTERS.length - 1) {
+      startPlaying(state.chapterIdx + 1);
+    } else {
+      startPlaying(0);
+    }
+  });
+  document.getElementById('btnReplayChapter').addEventListener('click', () => {
+    AudioEngine.click();
+    clearModal.classList.remove('open');
+    startPlaying(state.chapterIdx);
+  });
+
+  // =========================================================================
+  // 6. DRAWING PRIMITIVES (Monument Valley Aesthetic)
+  // =========================================================================
+  function getIsoBlockVerts(x, y, z, h, cx, cy, S, shrink = 0) {
+    const r = 0.5 - shrink;
+    const p = (dx, dy, dz) => projectRaw(x + dx, y + dy, z + dz, cx, cy, S);
+    return {
+      tN: p(-r, -r, h),
+      tE: p( r, -r, h),
+      tS: p( r,  r, h),
+      tW: p(-r,  r, h),
+      bE: p( r, -r, 0),
+      bS: p( r,  r, 0),
+      bW: p(-r,  r, 0)
+    };
+  }
+
+  function drawBox(b, pal, cx, cy, S, highlightAlpha = 0) {
+    const h = b.h || 1;
+    const v = getIsoBlockVerts(b.x, b.y, b.z, h, cx, cy, S);
+
+    // Top face
+    let topCol = pal.top;
+    if (b.goldTrim) topCol = '#fff6dc';
+    poly(ctx, [v.tN, v.tE, v.tS, v.tW], topCol, pal.edge, 0.8);
+
+    // Left (+y) face
+    poly(ctx, [v.tW, v.tS, v.bS, v.bW], pal.left, pal.edge, 0.65);
+
+    // Right (+x) face
+    poly(ctx, [v.tS, v.tE, v.bE, v.bS], pal.right, pal.edge, 0.65);
+
+    // Subtle gold inlay border on optical bridge entrances
+    if (b.goldTrim) {
+      const iv = getIsoBlockVerts(b.x, b.y, b.z, h, cx, cy, S, 0.14);
+      poly(ctx, [iv.tN, iv.tE, iv.tS, iv.tW], null, pal.accent, 1.5);
+    }
+
+    // Optional architectural window/arch recess on tower faces
+    if (b.windowSide === 'left' || b.windowSide === 'right') {
+      const isLeft = b.windowSide === 'left';
+      const wZ = b.z + h * 0.45;
+      const pts = isLeft ? [
+        projectRaw(b.x - 0.18, b.y + 0.501, wZ, cx, cy, S),
+        projectRaw(b.x + 0.18, b.y + 0.501, wZ, cx, cy, S),
+        projectRaw(b.x + 0.18, b.y + 0.501, wZ + 0.72, cx, cy, S),
+        projectRaw(b.x,        b.y + 0.501, wZ + 0.92, cx, cy, S),
+        projectRaw(b.x - 0.18, b.y + 0.501, wZ + 0.72, cx, cy, S)
+      ] : [
+        projectRaw(b.x + 0.501, b.y - 0.18, wZ, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y + 0.18, wZ, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y + 0.18, wZ + 0.72, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y,        wZ + 0.92, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y - 0.18, wZ + 0.72, cx, cy, S)
+      ];
+      poly(ctx, pts, pal.darkAccent, 'rgba(255,255,255,0.2)', 0.6);
+    }
+
+    // Subtle decorative side lancet arch
+    if (b.deco === 'archRight' || b.deco === 'archLeft') {
+      const isR = b.deco === 'archRight';
+      const pts = isR ? [
+        projectRaw(b.x + 0.501, b.y - 0.22, b.z + 0.05, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y + 0.22, b.z + 0.05, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y + 0.22, b.z + 0.62, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y,        b.z + 0.80, cx, cy, S),
+        projectRaw(b.x + 0.501, b.y - 0.22, b.z + 0.62, cx, cy, S)
+      ] : [
+        projectRaw(b.x - 0.22, b.y + 0.501, b.z + 0.05, cx, cy, S),
+        projectRaw(b.x + 0.22, b.y + 0.501, b.z + 0.05, cx, cy, S),
+        projectRaw(b.x + 0.22, b.y + 0.501, b.z + 0.62, cx, cy, S),
+        projectRaw(b.x,        b.y + 0.501, b.z + 0.80, cx, cy, S),
+        projectRaw(b.x - 0.22, b.y + 0.501, b.z + 0.62, cx, cy, S)
+      ];
+      poly(ctx, pts, pal.darkAccent, null);
+    }
+
+    // Walkable highlight
+    if (highlightAlpha > 0.01) {
+      poly(ctx, [v.tN, v.tE, v.tS, v.tW], `rgba(255, 244, 210, ${highlightAlpha})`, null);
+    }
+  }
+
+  function drawSpire(b, pal, cx, cy, S) {
+    const h = b.h || 1.4;
+    const base = getIsoBlockVerts(b.x, b.y, b.z, 0, cx, cy, S, 0.08);
+    const tip = projectRaw(b.x, b.y, b.z + h, cx, cy, S);
+    poly(ctx, [base.bW, base.bS, tip], pal.left, pal.edge, 0.7);
+    poly(ctx, [base.bS, base.bE, tip], pal.right, pal.edge, 0.7);
+    // Tiny golden finial orb
+    ctx.beginPath();
+    ctx.arc(tip.sx, tip.sy - 2, S * 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = pal.accent;
+    ctx.fill();
+  }
+
+  function drawPendant(b, pal, cx, cy, S) {
+    const top = getIsoBlockVerts(b.x, b.y, b.z + b.h, 0, cx, cy, S, 0.12);
+    const tip = projectRaw(b.x, b.y, b.z - 0.55, cx, cy, S);
+    poly(ctx, [top.bW, top.bS, tip], pal.left, pal.edge, 0.6);
+    poly(ctx, [top.bS, top.bE, tip], pal.right, pal.edge, 0.6);
+  }
+
+  function drawStair(b, pal, cx, cy, S) {
+    // Draw solid base pedestal below step level so stairs sit cleanly on pillars
+    drawBox({ ...b, type: 'block', h: b.h }, pal, cx, cy, S);
+    const steps = 4;
+    const dir = b.dir;
+    const baseZ = b.z + b.h;
+    for (let i = 0; i < steps; i++) {
+      const t0 = -0.5 + i / steps;
+      const t1 = -0.5 + (i + 1) / steps;
+      const stepH = (i + 1) / steps;
+      let x0 = b.x - 0.5, x1 = b.x + 0.5, y0 = b.y - 0.5, y1 = b.y + 0.5;
+      if (dir === '-y') { y0 = b.y - t1; y1 = b.y - t0; } // i=0 at +y (low), i=3 at -y (high)
+      else if (dir === '+y') { y0 = b.y + t0; y1 = b.y + t1; }
+      else if (dir === '-x') { x0 = b.x - t1; x1 = b.x - t0; } // i=0 at +x (low), i=3 at -x (high)
+      else if (dir === '+x') { x0 = b.x + t0; x1 = b.x + t1; }
+
+      const p = (px, py, pz) => projectRaw(px, py, pz, cx, cy, S);
+      const zBot = baseZ + i / steps;
+      const zTop = baseZ + stepH;
+
+      const tN = p(x0, y0, zTop), tE = p(x1, y0, zTop), tS = p(x1, y1, zTop), tW = p(x0, y1, zTop);
+      const bW = p(x0, y1, baseZ), bS = p(x1, y1, baseZ), bE = p(x1, y0, baseZ);
+
+      poly(ctx, [tW, tS, bS, bW], pal.left, pal.edge, 0.55);
+      poly(ctx, [tS, tE, bE, bS], pal.right, pal.edge, 0.55);
+      poly(ctx, [tN, tE, tS, tW], pal.top, pal.edge, 0.7);
+    }
+  }
+
+  function drawSwitch(b, pal, cx, cy, S, pressed, t) {
+    drawBox(b, pal, cx, cy, S);
+    const sz = b.z + b.h;
+    const lift = pressed ? 0.01 : 0.08;
+    const c = projectRaw(b.x, b.y, sz + lift, cx, cy, S);
+    ctx.save();
+    ctx.translate(c.sx, c.sy);
+    ctx.scale(1, 0.577);
+    if (!pressed) {
+      const pulse = 0.55 + 0.45 * Math.sin(t * 3.2);
+      ctx.beginPath();
+      ctx.arc(0, 0, S * (0.31 + 0.05 * pulse), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 224, 140, ${0.45 * pulse})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, S * 0.26, 0, Math.PI * 2);
+    ctx.fillStyle = pressed ? '#f6e1a4' : pal.accent;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, S * 0.11, 0, Math.PI * 2);
+    ctx.fillStyle = pressed ? '#d98a5b' : '#ffffff';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAltar(b, pal, cx, cy, S, t) {
+    drawBox(b, pal, cx, cy, S);
+    const sz = b.z + b.h;
+    // Pedestal step
+    const ped = getIsoBlockVerts(b.x, b.y, sz, 0.16, cx, cy, S, 0.18);
+    poly(ctx, [ped.tW, ped.tS, ped.bS, ped.bW], pal.left, pal.edge, 0.6);
+    poly(ctx, [ped.tS, ped.tE, ped.bE, ped.bS], pal.right, pal.edge, 0.6);
+    poly(ctx, [ped.tN, ped.tE, ped.tS, ped.tW], pal.top, pal.edge, 0.7);
+
+    // Floating sacred octahedron crystal
+    const floatZ = sz + 0.72 + Math.sin(t * 2.1) * 0.08;
+    const ctr = projectRaw(b.x, b.y, floatZ, cx, cy, S);
+    const r = S * 0.25;
+    const spin = t * 1.1;
+    const dx = Math.cos(spin) * r * 0.75;
+
+    // Halo behind crystal
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ctr.sx, ctr.sy, r * 1.45, 0, Math.PI * 2);
+    const grad = ctx.createRadialGradient(ctr.sx, ctr.sy, 1, ctr.sx, ctr.sy, r * 1.6);
+    grad.addColorStop(0, 'rgba(255, 240, 180, 0.65)');
+    grad.addColorStop(1, 'rgba(255, 240, 180, 0)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+
+    const topP = { sx: ctr.sx, sy: ctr.sy - r * 1.25 };
+    const botP = { sx: ctr.sx, sy: ctr.sy + r * 1.25 };
+    const leftP = { sx: ctr.sx - r * 0.72, sy: ctr.sy };
+    const rightP = { sx: ctr.sx + r * 0.72, sy: ctr.sy };
+    const midP = { sx: ctr.sx + dx * 0.7, sy: ctr.sy + r * 0.18 };
+
+    poly(ctx, [topP, leftP, midP], '#fffdf5', 'rgba(255,255,255,0.6)', 0.7);
+    poly(ctx, [topP, midP, rightP], pal.accent, 'rgba(255,255,255,0.5)', 0.7);
+    poly(ctx, [botP, leftP, midP], pal.left, 'rgba(255,255,255,0.35)', 0.7);
+    poly(ctx, [botP, midP, rightP], pal.right, 'rgba(255,255,255,0.35)', 0.7);
+  }
+
+  function drawTotem(b, pal, cx, cy, S, t) {
+    // Tall sculpted totem column extending down into water; walkable crown at b.z + b.h
+    const shaft = b.shaft || 2.6;
+    const baseZ = b.z - (shaft - b.h);
+    const fullB = { ...b, z: baseZ, h: shaft };
+    drawBox(fullB, pal, cx, cy, S);
+    const topV = getIsoBlockVerts(b.x, b.y, b.z + b.h, 0, cx, cy, S, 0.12);
+    poly(ctx, [topV.bN || topV.tN, topV.tE, topV.tS, topV.tW], pal.accent, '#fff', 0.9);
+
+    // Golden horizontal totem bands & iconic geometric eye on right face
+    const eyeC = projectRaw(b.x + 0.505, b.y, b.z + 0.52, cx, cy, S);
+    ctx.save();
+    ctx.fillStyle = pal.darkAccent;
+    ctx.beginPath();
+    ctx.ellipse(eyeC.sx, eyeC.sy, S * 0.16, S * 0.10, -0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath();
+    ctx.arc(eyeC.sx, eyeC.sy, S * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawArchFront(b, pal, cx, cy, S) {
+    // Monumental portal frame straddling the tile so protagonist walks cleanly inside
+    const p = (dx, dy, dz) => projectRaw(b.x + dx, b.y + dy, b.z + b.h + dz, cx, cy, S);
+    const p1 = p(0.42, 0.42, 0);
+    const p2 = p(0.42, 0.42, 1.38);
+    const pTop = p(0, 0.42, 1.82);
+    const pL = p(-0.42, 0.42, 1.38);
+    const pL0 = p(-0.42, 0.42, 0);
+
+    // Arch front face rim
+    ctx.save();
+    ctx.strokeStyle = pal.left;
+    ctx.lineWidth = Math.max(4, S * 0.16);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pL0.sx, pL0.sy);
+    ctx.lineTo(pL.sx, pL.sy);
+    ctx.quadraticCurveTo(pTop.sx, pTop.sy - S * 0.15, p2.sx, p2.sy);
+    ctx.lineTo(p1.sx, p1.sy);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawProtagonist(sx, sy, S, walkPhase, facingX, t) {
+    // Minimalist white conical hat & cloak (Monument Valley traveler silhouette)
+    const bob = walkPhase > 0 ? Math.abs(Math.sin(walkPhase * Math.PI * 2)) * S * 0.08 : Math.sin(t * 2.5) * S * 0.015;
+    const footStride = walkPhase > 0 ? Math.sin(walkPhase * Math.PI * 2) * S * 0.1 : 0;
+
+    ctx.save();
+    ctx.translate(sx, sy - bob);
+
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(30, 22, 36, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(0, bob + 2, S * 0.22, S * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    ctx.strokeStyle = '#2d2638';
+    ctx.lineWidth = Math.max(2, S * 0.065);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-S * 0.055, -S * 0.24);
+    ctx.lineTo(-S * 0.055 - footStride, 0);
+    ctx.moveTo(S * 0.055, -S * 0.24);
+    ctx.lineTo(S * 0.055 + footStride, 0);
+    ctx.stroke();
+
+    // A-line skirt / cloak
+    ctx.beginPath();
+    ctx.moveTo(-S * 0.18, -S * 0.18);
+    ctx.lineTo(-S * 0.08, -S * 0.62);
+    ctx.lineTo(S * 0.08, -S * 0.62);
+    ctx.lineTo(S * 0.18, -S * 0.18);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(70, 60, 88, 0.18)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    // Dark face / neck dot
+    ctx.beginPath();
+    ctx.arc(facingX * S * 0.015, -S * 0.66, S * 0.075, 0, Math.PI * 2);
+    ctx.fillStyle = '#2d2638';
+    ctx.fill();
+
+    // Iconic tall white conical hat
+    ctx.beginPath();
+    ctx.moveTo(-S * 0.17, -S * 0.68);
+    ctx.lineTo(facingX * S * 0.02, -S * 1.15);
+    ctx.lineTo(S * 0.17, -S * 0.68);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    // Subtle shading on right half of cone
+    ctx.beginPath();
+    ctx.moveTo(facingX * S * 0.02, -S * 1.15);
+    ctx.lineTo(S * 0.02, -S * 0.68);
+    ctx.lineTo(S * 0.17, -S * 0.68);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(180, 170, 190, 0.28)';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCrankControl(cr, angleDeg, pal, cx, cy, S, t, dz) {
+    const p = projectRaw(cr.pivot.x, cr.pivot.y, cr.pivot.z + dz - 0.55, cx, cy, S);
+    const R = S * 0.56;
+
+    // Subtle pulsing guide ring
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
+    ctx.save();
+    ctx.translate(p.sx, p.sy);
+    ctx.beginPath();
+    ctx.arc(0, 0, R + S * (0.14 + 0.06 * pulse), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 224, 150, ${0.35 * pulse})`;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Wheel rim
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 250, 242, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = pal.right;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Inner ring
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.58, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.left;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 4 Radial golden pegs rotating with angleDeg
+    const rad = angleDeg * Math.PI / 180;
+    for (let i = 0; i < 4; i++) {
+      const a = rad + i * Math.PI / 2;
+      const hx = Math.cos(a) * R * 1.05;
+      const hy = Math.sin(a) * R * 1.05;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * 0.35, Math.sin(a) * R * 0.35);
+      ctx.lineTo(hx, hy);
+      ctx.strokeStyle = pal.darkAccent;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(hx, hy, S * 0.13, 0, Math.PI * 2);
+      ctx.fillStyle = pal.accent;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Center cap
+    ctx.beginPath();
+    ctx.arc(0, 0, S * 0.14, 0, Math.PI * 2);
+    ctx.fillStyle = pal.darkAccent;
+    ctx.fill();
+    ctx.restore();
+
+    return { sx: p.sx, sy: p.sy, r: R * 1.45 };
+  }
+
+  function drawSliderRail(sl, curStep, pal, cx, cy, S, t) {
+    const ox0 = sl.axis === 'x' ? sl.minStep : 0;
+    const oy0 = sl.axis === 'y' ? sl.minStep : 0;
+    const ox1 = sl.axis === 'x' ? sl.maxStep : 0;
+    const oy1 = sl.axis === 'y' ? sl.maxStep : 0;
+    const p0 = projectRaw(sl.baseX + ox0, sl.baseY + oy0, sl.baseZ - 1.3, cx, cy, S);
+    const p1 = projectRaw(sl.baseX + ox1, sl.baseY + oy1, sl.baseZ - 1.3, cx, cy, S);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(p0.sx, p0.sy);
+    ctx.lineTo(p1.sx, p1.sy);
+    ctx.strokeStyle = 'rgba(255, 236, 196, 0.48)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Step dots along rail
+    for (let s = sl.minStep; s <= sl.maxStep; s++) {
+      const dx = sl.axis === 'x' ? s : 0;
+      const dy = sl.axis === 'y' ? s : 0;
+      const ps = projectRaw(sl.baseX + dx, sl.baseY + dy, sl.baseZ - 1.3, cx, cy, S);
+      ctx.beginPath();
+      ctx.arc(ps.sx, ps.sy, S * 0.08, 0, Math.PI * 2);
+      ctx.fillStyle = Math.abs(s - curStep) < 0.1 ? pal.accent : 'rgba(255,255,255,0.5)';
+      ctx.fill();
+    }
+
+    // Grab ring below totem
+    const gx = sl.axis === 'x' ? curStep : 0;
+    const gy = sl.axis === 'y' ? curStep : 0;
+    const pg = projectRaw(sl.baseX + gx, sl.baseY + gy, sl.baseZ - 1.3, cx, cy, S);
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
+    ctx.beginPath();
+    ctx.arc(pg.sx, pg.sy, S * (0.28 + 0.04 * pulse), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.9)';
+    ctx.fill();
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(pg.sx, pg.sy, S * 0.09, 0, Math.PI * 2);
+    ctx.fillStyle = pal.darkAccent;
+    ctx.fill();
+    ctx.restore();
+
+    return { sx: pg.sx, sy: pg.sy, r: S * 0.62 };
+  }
+
+  // =========================================================================
+  // 7. INPUT HANDLING (Tap to Walk, Drag/Tap Cranks & Sliders)
+  // =========================================================================
+  let controlHitboxes = { cranks: [], sliders: [], walkables: [] };
+
+  function screenDist(x1, y1, x2, y2) {
+    return Math.hypot(x1 - x2, y1 - y2);
+  }
+
+  function isTileOccupiedByPlayer(tileId) {
+    if (state.walkSeg) {
+      return state.walkSeg.fromId === tileId || state.walkSeg.toId === tileId;
+    }
+    return state.playerTileId === tileId;
+  }
+
+  function stepTriggeredMechanismUpdate(ch) {
+    // Check switches
+    const curId = state.playerTileId;
+    const curStatic = ch.staticBlocks.find(b => b.id === curId);
+    if (curStatic && curStatic.switchId && !state.logical.switches[curStatic.switchId]) {
+      state.logical.switches[curStatic.switchId] = true;
+      AudioEngine.switchOn();
+      showToast('金色机关已共鸣，隐匿结构正在升起', 2600);
+      const world = buildWorld(ch, state.anim, state.logical);
+      const p = world.walkPos(world.byId.get(curId));
+      const scr = projectRaw(p.x, p.y, p.z, state.cam.cx, state.cam.cy, state.cam.S);
+      state.ripples.push({ sx: scr.sx, sy: scr.sy, t: 0, color: '#ffe38e' });
+    }
+    // Check goal altar
+    if (curId === ch.goalId && state.mode === 'playing') {
+      state.mode = 'won';
+      state.cleared.add(ch.id);
+      AudioEngine.victory();
+      const world = buildWorld(ch, state.anim, state.logical);
+      const p = world.walkPos(world.byId.get(curId));
+      const scr = projectRaw(p.x, p.y, p.z + 0.8, state.cam.cx, state.cam.cy, state.cam.S);
+      for (let i = 0; i < 28; i++) {
+        const ang = (i / 28) * Math.PI * 2;
+        const spd = 25 + Math.random() * 85;
+        state.particles.push({
+          sx: scr.sx,
+          sy: scr.sy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          life: 1.4 + Math.random() * 0.8,
+          maxLife: 2.2,
+          r: 2 + Math.random() * 2.5,
+          color: i % 2 === 0 ? '#ffe599' : '#ffffff'
+        });
+      }
+      setTimeout(() => {
+        if (state.chapterIdx === CHAPTERS.length - 1) {
+          clearTitle.textContent = '穹谷终章 · 圆满归位';
+          clearSub.textContent = '五重几何幻境已尽数点亮，感谢这段安静的建筑漫游。';
+          btnNextChapter.textContent = '重新漫游序章';
+        } else {
+          clearTitle.textContent = `${ch.name} · 圣坛鸣响`;
+          clearSub.textContent = '光线在不可能的转折处重新交汇。';
+          btnNextChapter.textContent = '前往下一重境';
+        }
+        clearModal.classList.add('open');
+      }, 950);
+    }
+  }
+
+  function advanceCrank(crankDef) {
+    // Safety: don't rotate crank if player is currently walking across or standing on moving arm
+    for (const a of crankDef.arms) {
+      if (isTileOccupiedByPlayer(a.id)) {
+        showToast('请先走出旋转石桥再转动机关', 1800);
+        return;
+      }
+    }
+    if (state.walkSeg) return;
+    const states = crankDef.stateAngles ? crankDef.stateAngles.map((_, i) => i) : crankDef.states;
+    const nextIdx = (state.logical.cranks[crankDef.id] + 1) % states.length;
+    state.logical.cranks[crankDef.id] = nextIdx;
+    const angs = crankDef.stateAngles || [0, -90];
+    state.anim.crankTargets[crankDef.id] = angs[nextIdx];
+    AudioEngine.rotate();
+  }
+
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const pt = e.touches ? e.touches[0] : e;
+    return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+  }
+
+  function onPointerDown(e) {
+    if (state.mode !== 'playing') return;
+    AudioEngine.unlock();
+    const pos = getPointerPos(e);
+    const ch = CHAPTERS[state.chapterIdx];
+
+    // Fade bottom guide after first tap
+    guideLineEl.style.opacity = '0.35';
+
+    // 1. Hit-test Cranks
+    for (const hc of controlHitboxes.cranks) {
+      if (screenDist(pos.x, pos.y, hc.sx, hc.sy) <= hc.r) {
+        const crDef = ch.cranks.find(c => c.id === hc.id);
+        state.drag = {
+          kind: 'crank',
+          id: hc.id,
+          def: crDef,
+          cx: hc.sx,
+          cy: hc.sy,
+          startX: pos.x,
+          startY: pos.y,
+          startAngle: Math.atan2(pos.y - hc.sy, pos.x - hc.sx),
+          baseCrankAngle: state.anim.crankAngles[hc.id],
+          moved: false
+        };
+        return;
+      }
+    }
+
+    // 2. Hit-test Sliders (both rail handle AND the totem crown if not blocking walking when dragging)
+    for (const hs of controlHitboxes.sliders) {
+      if (screenDist(pos.x, pos.y, hs.sx, hs.sy) <= hs.r) {
+        const slDef = ch.sliders.find(s => s.id === hs.id);
+        const world = buildWorld(ch, state.anim, state.logical);
+        const p0 = projectRaw(slDef.baseX, slDef.baseY, slDef.baseZ, state.cam.cx, state.cam.cy, state.cam.S);
+        const p1 = projectRaw(
+          slDef.baseX + (slDef.axis === 'x' ? 1 : 0),
+          slDef.baseY + (slDef.axis === 'y' ? 1 : 0),
+          slDef.baseZ,
+          state.cam.cx, state.cam.cy, state.cam.S
+        );
+        const vx = p1.sx - p0.sx;
+        const vy = p1.sy - p0.sy;
+        const len2 = vx * vx + vy * vy || 1;
+        state.drag = {
+          kind: 'slider',
+          id: hs.id,
+          def: slDef,
+          startX: pos.x,
+          startY: pos.y,
+          startStep: state.anim.sliderSteps[hs.id],
+          vx, vy, len2,
+          moved: false
+        };
+        return;
+      }
+    }
+
+    // 3. Otherwise wait for tap on pointerUp to walk
+    state.drag = { kind: 'tap', startX: pos.x, startY: pos.y, moved: false };
+  }
+
+  function onPointerMove(e) {
+    if (!state.drag || state.mode !== 'playing') return;
+    const pos = getPointerPos(e);
+    if (screenDist(pos.x, pos.y, state.drag.startX, state.drag.startY) > 6) {
+      state.drag.moved = true;
+    }
+
+    if (state.drag.kind === 'crank' && state.drag.moved) {
+      const cr = state.drag.def;
+      // Don't drag while standing on arm
+      for (const a of cr.arms) {
+        if (isTileOccupiedByPlayer(a.id)) return;
+      }
+      if (state.walkSeg) return;
+      const curA = Math.atan2(pos.y - state.drag.cy, pos.x - state.drag.cx);
+      let deltaDeg = (curA - state.drag.startAngle) * 180 / Math.PI;
+      while (deltaDeg > 180) deltaDeg -= 360;
+      while (deltaDeg < -180) deltaDeg += 360;
+      const angs = cr.stateAngles || [0, -90];
+      const minA = Math.min(...angs);
+      const maxA = Math.max(...angs);
+      const nextA = Math.max(minA - 12, Math.min(maxA + 12, state.drag.baseCrankAngle + deltaDeg));
+      state.anim.crankAngles[cr.id] = nextA;
+      state.anim.crankTargets[cr.id] = nextA;
+    } else if (state.drag.kind === 'slider' && state.drag.moved) {
+      if (state.walkSeg) return;
+      const sl = state.drag.def;
+      const dx = pos.x - state.drag.startX;
+      const dy = pos.y - state.drag.startY;
+      const stepDelta = (dx * state.drag.vx + dy * state.drag.vy) / state.drag.len2;
+      const nextStep = Math.max(sl.minStep, Math.min(sl.maxStep, state.drag.startStep + stepDelta));
+      if (Math.abs(Math.round(nextStep) - Math.round(state.anim.sliderSteps[sl.id])) >= 1) {
+        AudioEngine.slide();
+      }
+      state.anim.sliderSteps[sl.id] = nextStep;
+      state.anim.sliderTargets[sl.id] = nextStep;
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!state.drag || state.mode !== 'playing') {
+      state.drag = null;
+      return;
+    }
+    const ch = CHAPTERS[state.chapterIdx];
+    const d = state.drag;
+    state.drag = null;
+
+    if (d.kind === 'crank') {
+      if (!d.moved) {
+        advanceCrank(d.def);
+      } else {
+        // Snap to nearest legal state
+        const cr = d.def;
+        const angs = cr.stateAngles || [0, -90];
+        const cur = state.anim.crankAngles[cr.id];
+        let bestIdx = 0, bestDist = Infinity;
+        angs.forEach((a, i) => {
+          const dist = Math.abs(cur - a);
+          if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+        });
+        state.logical.cranks[cr.id] = bestIdx;
+        state.anim.crankTargets[cr.id] = angs[bestIdx];
+        AudioEngine.rotate();
+      }
+      return;
+    }
+
+    if (d.kind === 'slider') {
+      const sl = d.def;
+      if (!d.moved) {
+        // Tap advances cleanly along rail (ping-pong or step)
+        if (!sl._dir) sl._dir = 1;
+        let next = state.logical.sliders[sl.id] + sl._dir;
+        if (next > sl.maxStep) { sl._dir = -1; next = sl.maxStep - 1; }
+        if (next < sl.minStep) { sl._dir = 1; next = sl.minStep + 1; }
+        state.logical.sliders[sl.id] = next;
+        state.anim.sliderTargets[sl.id] = next;
+        AudioEngine.slide();
+      } else {
+        const snapped = Math.max(sl.minStep, Math.min(sl.maxStep, Math.round(state.anim.sliderSteps[sl.id])));
+        state.logical.sliders[sl.id] = snapped;
+        state.anim.sliderTargets[sl.id] = snapped;
+      }
+      return;
+    }
+
+    if (d.kind === 'tap' && !d.moved) {
+      // Find closest walkable tile top diamond center under tap
+      let bestTile = null, bestDist = Infinity;
+      const maxR = state.cam.S * 0.72;
+      for (const w of controlHitboxes.walkables) {
+        const dist = screenDist(d.startX, d.startY, w.sx, w.sy);
+        if (dist < maxR && dist < bestDist) {
+          bestDist = dist;
+          bestTile = w;
+        }
+      }
+      if (!bestTile) return;
+
+      // Ensure mechanisms are settled before pathfinding
+      const world = buildWorld(ch, state.anim, state.logical);
+      const startNode = state.walkSeg ? state.walkSeg.toId : state.playerTileId;
+      const path = findPath(world.adj, startNode, bestTile.id);
+      if (path && path.length > 0) {
+        AudioEngine.click();
+        state.walkQueue = path;
+        state.ripples.push({ sx: bestTile.sx, sy: bestTile.sy, t: 0, color: '#ffffff' });
+      } else if (bestTile.id !== startNode) {
+        // Feedback ripple even if unreachable
+        state.ripples.push({ sx: bestTile.sx, sy: bestTile.sy, t: 0, color: 'rgba(255,190,170,0.8)' });
+        showToast('此处尚未连通，试着转动或拖动机关', 1800);
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
+
+  // =========================================================================
+  // 8. MAIN UPDATE & RENDER LOOP
+  // =========================================================================
+  let lastTs = performance.now();
+
+  function update(dt) {
+    state.idleTime += dt;
+    const ch = CHAPTERS[state.chapterIdx];
+
+    // Clouds drift
+    for (const cl of clouds) {
+      cl.x += cl.speed * dt;
+      if (cl.x > 1.2) cl.x = -0.25;
+    }
+
+    // Smoothly animate cranks, sliders, elevators when not actively dragging
+    const smoothSpeed = 8.5;
+    for (const cr of ch.cranks) {
+      if (!state.drag || state.drag.id !== cr.id) {
+        const cur = state.anim.crankAngles[cr.id];
+        const tgt = state.anim.crankTargets[cr.id];
+        state.anim.crankAngles[cr.id] = Math.abs(tgt - cur) < 0.15 ? tgt : lerp(cur, tgt, Math.min(1, dt * smoothSpeed));
+      }
+      if (cr.dzElevator) {
+        const active = !!state.logical.switches[cr.dzElevator.triggeredBy];
+        const tgt = active ? cr.dzElevator.dzActive : 0;
+        const cur = state.anim.crankElevDz[cr.id];
+        state.anim.crankElevDz[cr.id] = Math.abs(tgt - cur) < 0.005 ? tgt : lerp(cur, tgt, Math.min(1, dt * 4.5));
+      }
+    }
+    for (const sl of ch.sliders) {
+      if (!state.drag || state.drag.id !== sl.id) {
+        const cur = state.anim.sliderSteps[sl.id];
+        const tgt = state.anim.sliderTargets[sl.id];
+        state.anim.sliderSteps[sl.id] = Math.abs(tgt - cur) < 0.005 ? tgt : lerp(cur, tgt, Math.min(1, dt * smoothSpeed));
+      }
+    }
+    for (const el of ch.elevators) {
+      const active = !!state.logical.switches[el.triggeredBy];
+      state.logical.elevs[el.id] = active ? 1 : 0;
+      const tgt = active ? el.dzActive : 0;
+      const cur = state.anim.elevDz[el.id];
+      state.anim.elevDz[el.id] = Math.abs(tgt - cur) < 0.005 ? tgt : lerp(cur, tgt, Math.min(1, dt * 4.2));
+    }
+
+    // Check newly activated Escher optical links -> emit golden seam glow!
+    const world = buildWorld(ch, state.anim);
+    const nowOptSet = new Set(world.activeOpticals.map(o => o.id));
+    for (const opt of world.activeOpticals) {
+      if (!state.wasOpticalActive.has(opt.id)) {
+        const pf = world.walkPos(opt.fromB);
+        const pt = world.walkPos(opt.toB);
+        const s1 = projectRaw(pf.x, pf.y, pf.z, state.cam.cx, state.cam.cy, state.cam.S);
+        const s2 = projectRaw(pt.x, pt.y, pt.z, state.cam.cx, state.cam.cy, state.cam.S);
+        state.seamGlows.push({ sx: (s1.sx + s2.sx) * 0.5, sy: (s1.sy + s2.sy) * 0.5, t: 0 });
+        if (state.mode === 'playing') {
+          AudioEngine.opticalAlign();
+          showToast('视错觉通路已贯通', 2200);
+        }
+      }
+    }
+    state.wasOpticalActive = nowOptSet;
+
+    // Walk animation
+    if (state.mode === 'playing') {
+      if (!state.walkSeg && state.walkQueue.length > 0) {
+        const next = state.walkQueue.shift();
+        state.walkSeg = {
+          fromId: state.playerTileId,
+          toId: next.id,
+          optical: next.optical,
+          t: 0,
+          dur: next.optical ? 0.38 : 0.28,
+          stepIdx: Math.floor(Math.random() * 5)
+        };
+        AudioEngine.step(state.walkSeg.stepIdx);
+      }
+      if (state.walkSeg) {
+        state.walkSeg.t += dt / state.walkSeg.dur;
+        if (state.walkSeg.t >= 1) {
+          state.playerTileId = state.walkSeg.toId;
+          state.walkSeg = null;
+          stepTriggeredMechanismUpdate(ch);
+        }
+      }
+    }
+
+    // Ripples & particles
+    state.ripples = state.ripples.filter(r => { r.t += dt * 1.9; return r.t < 1; });
+    state.seamGlows = state.seamGlows.filter(g => { g.t += dt * 0.8; return g.t < 1; });
+    state.particles = state.particles.filter(p => {
+      p.life -= dt;
+      p.sx += p.vx * dt;
+      p.sy += p.vy * dt;
+      p.vy += 45 * dt;
+      return p.life > 0;
+    });
+  }
+
+  function render() {
+    const ch = CHAPTERS[state.chapterIdx];
+    const pal = ch.palette;
+    const t = state.idleTime;
+    const { cx, cy, S } = state.cam;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // 1. Sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, viewH * 0.78);
+    sky.addColorStop(0, pal.skyTop);
+    sky.addColorStop(0.55, pal.skyMid);
+    sky.addColorStop(1, pal.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Night stars & crescent moon for Chapter 4
+    if (pal.stars) {
+      for (const st of stars) {
+        const tw = 0.4 + 0.6 * Math.sin(t * 2.2 + st.phase);
+        ctx.fillStyle = `rgba(255, 250, 225, ${0.75 * tw})`;
+        ctx.beginPath();
+        ctx.arc(st.x * viewW, st.y * viewH, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Subtle crescent moon
+      ctx.fillStyle = 'rgba(255, 246, 214, 0.85)';
+      ctx.beginPath();
+      ctx.arc(viewW * 0.82, viewH * 0.17, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.skyTop;
+      ctx.beginPath();
+      ctx.arc(viewW * 0.82 + 6, viewH * 0.17 - 3, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Distant low-contrast architectural silhouettes
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    const horizonY = viewH * 0.70;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(viewW * 0.14, horizonY - 70);
+    ctx.lineTo(viewW * 0.28, horizonY);
+    ctx.lineTo(viewW * 0.68, horizonY);
+    ctx.lineTo(viewW * 0.82, horizonY - 95);
+    ctx.lineTo(viewW * 0.96, horizonY);
+    ctx.lineTo(viewW, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Layered minimal flat clouds
+    for (const cl of clouds) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${cl.alpha})`;
+      const x = cl.x * viewW, y = cl.y * viewH, w = cl.w * viewW, h = cl.h;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, y, w, h, h / 2) : ctx.rect(x, y, w, h);
+      ctx.fill();
+    }
+
+    // 4. Tranquil Water Plane
+    const waterGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+    waterGrad.addColorStop(0, pal.waterTop);
+    waterGrad.addColorStop(1, pal.waterBot);
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
+
+    // Subtle horizon shimmer line
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+    ctx.fillRect(0, horizonY, viewW, 1.5);
+
+    // 5. Build dynamic world
+    const world = buildWorld(ch, state.anim);
+    controlHitboxes = { cranks: [], sliders: [], walkables: [] };
+
+    // Compute protagonist position & depth
+    let charSX = 0, charSY = 0, charDepth = 0, walkPhase = 0, facingX = 1;
+    const standingBlock = world.byId.get(state.playerTileId);
+    if (standingBlock) {
+      if (state.walkSeg) {
+        const bA = world.byId.get(state.walkSeg.fromId);
+        const bB = world.byId.get(state.walkSeg.toId);
+        const pA = world.walkPos(bA);
+        const pB = world.walkPos(bB);
+        const sA = projectRaw(pA.x, pA.y, pA.z, cx, cy, S);
+        const sB = projectRaw(pB.x, pB.y, pB.z, cx, cy, S);
+        const u = Math.min(1, state.walkSeg.t);
+        // CRITICAL ESCHER FIX: linear screen interpolation during optical bridge crossing + max depth!
+        charSX = lerp(sA.sx, sB.sx, u);
+        charSY = lerp(sA.sy, sB.sy, u);
+        facingX = sB.sx >= sA.sx ? 1 : -1;
+        walkPhase = u * 2;
+        if (state.walkSeg.optical) {
+          charDepth = Math.max(bA.x + bA.y + bA.z, bB.x + bB.y + bB.z) + 1.35;
+        } else {
+          charDepth = lerp(bA.x + bA.y + bA.z, bB.x + bB.y + bB.z, u) + 1.35;
+        }
+      } else {
+        const p = world.walkPos(standingBlock);
+        const s = projectRaw(p.x, p.y, p.z, cx, cy, S);
+        charSX = s.sx;
+        charSY = s.sy;
+        charDepth = standingBlock.x + standingBlock.y + standingBlock.z + 1.35;
+      }
+    }
+
+    // Painter's render queue
+    const items = [];
+    for (const b of world.blocks) {
+      const baseDepth = b.x + b.y + b.z;
+      items.push({ kind: 'block', b, depth: baseDepth });
+      if (b.arch) {
+        // Front portal arch pillar renders slightly in front of protagonist on same tile!
+        items.push({ kind: 'archFront', b, depth: baseDepth + 1.48 });
+      }
+      if (b.walkable) {
+        const wp = world.walkPos(b);
+        const sp = projectRaw(wp.x, wp.y, wp.z, cx, cy, S);
+        controlHitboxes.walkables.push({ id: b.id, sx: sp.sx, sy: sp.sy });
+      }
+    }
+    if (standingBlock) {
+      items.push({ kind: 'char', depth: charDepth });
+    }
+
+    items.sort((a, b) => a.depth - b.depth);
+
+    // Subtle water reflections for pillars/totems below horizon
+    for (const b of world.blocks) {
+      if (b.type === 'pillar' || b.type === 'totem') {
+        const base = projectRaw(b.x, b.y, b.z - (b.type === 'totem' ? b.h - 1 : 0), cx, cy, S);
+        if (base.sy > horizonY - S * 0.5) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = 1.2;
+          const rw = S * (0.65 + 0.08 * Math.sin(t * 1.8 + b.x));
+          ctx.beginPath();
+          ctx.ellipse(base.sx, Math.max(horizonY + 8, base.sy + S * 0.25), rw, rw * 0.35, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    // Draw sorted blocks & protagonist
+    for (const it of items) {
+      if (it.kind === 'char') {
+        drawProtagonist(charSX, charSY, S, walkPhase, facingX, t);
+      } else if (it.kind === 'archFront') {
+        drawArchFront(it.b, pal, cx, cy, S);
+      } else {
+        const b = it.b;
+        if (b.type === 'spire') drawSpire(b, pal, cx, cy, S);
+        else if (b.type === 'pendant') drawPendant(b, pal, cx, cy, S);
+        else if (b.type === 'stair') drawStair(b, pal, cx, cy, S);
+        else if (b.type === 'switch') drawSwitch(b, pal, cx, cy, S, !!state.logical.switches[b.switchId], t);
+        else if (b.type === 'altar') drawAltar(b, pal, cx, cy, S, t);
+        else if (b.type === 'totem') drawTotem(b, pal, cx, cy, S, t);
+        else drawBox(b, pal, cx, cy, S);
+      }
+    }
+
+    // 6. Interactive Slider Rails & Crank Wheels (drawn crisply in foreground)
+    for (const sl of ch.sliders) {
+      const hb = drawSliderRail(sl, state.anim.sliderSteps[sl.id], pal, cx, cy, S, t);
+      controlHitboxes.sliders.push({ id: sl.id, ...hb });
+    }
+    for (const cr of ch.cranks) {
+      const dz = cr.dzElevator ? state.anim.crankElevDz[cr.id] : 0;
+      const hb = drawCrankControl(cr, state.anim.crankAngles[cr.id], pal, cx, cy, S, t, dz);
+      controlHitboxes.cranks.push({ id: cr.id, ...hb });
+    }
+
+    // 7. Tap & Optical Seam Ripples / Particles
+    for (const r of state.ripples) {
+      const rad = S * (0.14 + r.t * 0.42);
+      ctx.save();
+      ctx.translate(r.sx, r.sy);
+      ctx.scale(1, 0.577);
+      ctx.beginPath();
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = 1 - r.t;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const g of state.seamGlows) {
+      ctx.save();
+      ctx.globalAlpha = Math.sin(g.t * Math.PI);
+      const rad = S * (0.25 + g.t * 0.9);
+      const grad = ctx.createRadialGradient(g.sx, g.sy, 1, g.sx, g.sy, rad);
+      grad.addColorStop(0, 'rgba(255, 244, 175, 0.9)');
+      grad.addColorStop(1, 'rgba(255, 244, 175, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(g.sx, g.sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 8. Subtle gouache grain finish
+    const pat = ctx.createPattern(grainCanvas, 'repeat');
+    if (pat) {
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Expose pure graph & chapters for automated test verification + handle ?preview=...
+  window.__GAME_DEBUG__ = { CHAPTERS, buildWorld, findPath, loadChapter, projectRaw };
+
+  const params = new URLSearchParams(window.location.search);
+  const pv = params.get('preview');
+  const solved = params.get('solved') === '1';
+
+  if (pv && pv !== 'title') {
+    const idx = Math.max(0, Math.min(CHAPTERS.length - 1, parseInt(pv, 10) - 1));
+    titleOverlay.style.transition = 'none';
+    hud.style.transition = 'none';
+    titleOverlay.style.display = 'none';
+    titleOverlay.classList.remove('active');
+    hud.classList.remove('hidden');
+    state.mode = 'playing';
+    loadChapter(idx, solved);
+  } else {
+    loadChapter(1, true); // Beautiful Chapter II Escher monument gently breathing behind Title Screen!
+    titleOverlay.classList.add('active');
+    hud.classList.add('hidden');
+    state.mode = 'title';
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
