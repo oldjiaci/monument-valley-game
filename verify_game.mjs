@@ -109,7 +109,8 @@ function solveChapter(ch) {
         (b && b.type === 'portal') ||
         ch.cranks.some(c => c.pivotId === targetId) ||
         ch.sliders.some(s => s.blocks.some(sb => sb.id === targetId)) ||
-        targetId === 'c5_court' || targetId === 'c1_e1_mid';
+        targetId === 'c1_e1_edge' || targetId === 'c2_w3' ||
+        targetId === 'c5_court1' || targetId === 'c5_court2';
       if (!isInteresting) continue;
 
       const p = findPath(world.adj, cur.tile, targetId);
@@ -227,7 +228,61 @@ for (const ch of CHAPTERS) {
       console.error(`  OPTICAL MISALIGNMENT! err=${err}`);
     }
   }
+
+  // Zero-False-Adjacency Audit across ALL 4 camera angles & key mechanism states
+  const COS30 = Math.sqrt(3) / 2;
+  const S = 40;
+  const stepVecs = [
+    [COS30 * S, 0.5 * S],
+    [-COS30 * S, 0.5 * S],
+    [COS30 * S, -0.5 * S],
+    [-COS30 * S, -0.5 * S]
+  ];
+  const probeStates = [];
+  const initSt = { cam: 0, cranks: {}, sliders: {}, switches: {}, elevs: {} };
+  for (const cr of ch.cranks) initSt.cranks[cr.id] = cr.initialState;
+  for (const sl of ch.sliders) initSt.sliders[sl.id] = sl.initialStep;
+  for (const b of ch.staticBlocks) if (b.switchId) initSt.switches[b.switchId] = false;
+  for (const el of ch.elevators) {
+    for (const b of el.blocks) if (b.switchId) initSt.switches[b.switchId] = false;
+    initSt.elevs[el.id] = 0;
+  }
+  probeStates.push({ label: 'init', st: initSt });
+  probeStates.push({ label: 'solved', st: JSON.parse(JSON.stringify(res.finalLogical)) });
+
+  const reported = new Set();
+  for (const { label, st } of probeStates) {
+    for (let cam = 0; cam < 4; cam++) {
+      const checkSt = JSON.parse(JSON.stringify(st));
+      checkSt.cam = cam;
+      const w = buildWorld(ch, buildAnimState(ch, checkSt), checkSt);
+      const yaw = cam * Math.PI / 2;
+      const walkables = w.blocks.filter(b => b.walkable);
+      for (let i = 0; i < walkables.length; i++) {
+        for (let j = i + 1; j < walkables.length; j++) {
+          const a = walkables[i], b = walkables[j];
+          const adjList = w.adj.get(a.id) || [];
+          if (adjList.some(e => e.to === b.id)) continue;
+          const pA = projectRaw(a.x, a.y, a.z + (a.h || 1), 0, 0, S, yaw, 0, 0);
+          const pB = projectRaw(b.x, b.y, b.z + (b.h || 1), 0, 0, S, yaw, 0, 0);
+          const dx = pB.sx - pA.sx, dy = pB.sy - pA.sy;
+          const dist = Math.hypot(dx, dy);
+          const minStepErr = Math.min(...stepVecs.map(([vx, vy]) => Math.hypot(dx - vx, dy - vy)));
+          if (dist < 0.65 * S || minStepErr < 0.28 * S) {
+            const sig = `${label}:cam${cam*90}:${a.id}<->${b.id}`;
+            if (!reported.has(sig)) {
+              reported.add(sig);
+              allOk = false;
+              console.error(`  FALSE VISUAL ADJACENCY [${sig}]: dist=${dist.toFixed(1)}px, stepErr=${minStepErr.toFixed(1)}px (A=(${a.x},${a.y},${a.z}), B=(${b.x},${b.y},${b.z}))`);
+            }
+          }
+        }
+      }
+    }
+  }
+  if (reported.size === 0) console.log('  Zero-False-Adjacency Audit (4 angles x states): PASS');
 }
+if (!allOk) process.exit(1);
 
 if (!allOk) process.exit(1);
 console.log('\nALL 5 VIEWPOINT-PUZZLE CHAPTERS VERIFIED SOLVABLE & MATHEMATICALLY ALIGNED!');
