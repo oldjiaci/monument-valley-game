@@ -119,7 +119,58 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 8px;
+  }
+  .orbit-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
     gap: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  }
+  .orbit-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.18s ease;
+  }
+  .orbit-btn:active {
+    transform: scale(0.9);
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .orbit-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+  }
+  .orbit-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.36);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .orbit-dot.active {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    background: #ffe394;
+    box-shadow: 0 0 8px rgba(255, 227, 148, 0.75);
   }
   .toast-pill {
     padding: 8px 18px;
@@ -356,11 +407,11 @@
   <div class="title-hero">
     <div class="title-diamond"></div>
     <h1 class="title-main">穹 谷</h1>
-    <div class="title-sub">MONUMENT ECHO · 视错觉空间漫游</div>
+    <div class="title-sub">MONUMENT ECHO · 五重幻境随机漫游</div>
   </div>
   <div class="title-actions">
-    <button id="btnStart" class="primary-btn">踏入穹谷</button>
-    <button id="btnTitleChapters" class="secondary-link">章节目录 · 五重幻境</button>
+    <button id="btnStart" class="primary-btn">随机开启一关</button>
+    <button id="btnTitleChapters" class="secondary-link">自选关卡 · 五重幻境</button>
   </div>
 </div>
 
@@ -382,7 +433,17 @@
   </div>
   <div class="hud-bottom">
     <div id="toast" class="toast-pill"></div>
-    <div id="guideLine" class="guide-line">轻触石阶行走 · 拖动或点击金色机关改变结构</div>
+    <div class="orbit-bar" aria-label="视角旋转控制">
+      <button id="btnOrbitLeft" class="orbit-btn" aria-label="逆时针旋转视角">⟲</button>
+      <div id="orbitDots" class="orbit-dots">
+        <span class="orbit-dot active"></span>
+        <span class="orbit-dot"></span>
+        <span class="orbit-dot"></span>
+        <span class="orbit-dot"></span>
+      </div>
+      <button id="btnOrbitRight" class="orbit-btn" aria-label="顺时针旋转视角">⟳</button>
+    </div>
+    <div id="guideLine" class="guide-line">滑动屏幕旋转视角 · 轻触石阶行走 · 转动/拖动机关</div>
   </div>
 </div>
 
@@ -402,8 +463,9 @@
     <div style="margin:0 auto;width:20px;height:20px;border:2px solid #d97c6b;transform:rotate(45deg);"></div>
     <div id="clearTitle" class="modal-title">圣坛已鸣响</div>
     <div id="clearSub" class="modal-sub">光线在不可能的转折处重新交汇。</div>
-    <button id="btnNextChapter" class="modal-btn">前往下一重境</button>
-    <button id="btnReplayChapter" class="modal-btn ghost">留在此章重游</button>
+    <button id="btnNextChapter" class="modal-btn">再来一关 · 随机抽取</button>
+    <button id="btnReplayChapter" class="modal-btn ghost">重游本关</button>
+    <button id="btnPickFromClear" class="secondary-link" style="color:#6b6275;font-size:12px;">自选其他关卡</button>
   </div>
 </div>
 
@@ -483,15 +545,76 @@
   })();
 
   // =========================================================================
-  // 2. ISOMETRIC MATH & PAINTER'S ENGINE
+  // 2. ISOMETRIC & 360-DEGREE CAMERA MATH + PAINTER'S ENGINE
   // =========================================================================
   const COS30 = 0.8660254037844386;
 
-  function projectRaw(x, y, z, cx, cy, S) {
+  function toCamSpace(x, y, z, midX, midY, yaw) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const dx = x - midX, dy = y - midY;
+    return {
+      rx: dx * c - dy * s,
+      ry: dx * s + dy * c,
+      z
+    };
+  }
+
+  function projectRaw(x, y, z, cx, cy, S, yaw = 0, midX = 0, midY = 0) {
+    if (yaw !== 0 || midX !== 0 || midY !== 0) {
+      const r = toCamSpace(x, y, z, midX, midY, yaw);
+      return {
+        sx: cx + (r.rx - r.ry) * COS30 * S,
+        sy: cy + (r.rx + r.ry) * 0.5 * S - r.z * S
+      };
+    }
     return {
       sx: cx + (x - y) * COS30 * S,
       sy: cy + (x + y) * 0.5 * S - z * S
     };
+  }
+
+  function projectWorld(x, y, z) {
+    const { cx, cy, S, midX, midY } = state.cam;
+    return projectRaw(x, y, z, cx, cy, S, state.anim.camYaw, midX, midY);
+  }
+
+  function worldDepth(x, y, z, bias = 0) {
+    const r = toCamSpace(x, y, z, state.cam.midX, state.cam.midY, state.anim.camYaw);
+    return r.rx + r.ry + r.z + bias;
+  }
+
+  function parseHex(hex) {
+    const h = hex.replace('#', '');
+    return [
+      parseInt(h.slice(0, 2), 16),
+      parseInt(h.slice(2, 4), 16),
+      parseInt(h.slice(4, 6), 16)
+    ];
+  }
+
+  function mixHex(c1, c2, t) {
+    const a = parseHex(c1), b = parseHex(c2);
+    const u = Math.max(0, Math.min(1, t));
+    const r = Math.round(a[0] + (b[0] - a[0]) * u);
+    const g = Math.round(a[1] + (b[1] - a[1]) * u);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * u);
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  function shadeSide(nx, ny, yaw, pal, isRiser = false) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const rnx = nx * c - ny * s;
+    const rny = nx * s + ny * c;
+    const u = Math.max(0, Math.min(1, (rny - rnx + 1) * 0.5));
+    const baseRight = isRiser ? (pal.riser || pal.right) : pal.right;
+    return mixHex(baseRight, pal.left, isRiser ? u * 0.35 : u);
+  }
+
+  function isFaceVisible(nx, ny, yaw) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const rnx = nx * c - ny * s;
+    const rny = nx * s + ny * c;
+    return (rnx + rny) > 1e-4;
   }
 
   function poly(ctx, pts, fill, stroke, lineWidth = 0.9) {
@@ -544,8 +667,10 @@
       roman: 'CHAPTER I',
       name: '寂静之门',
       en: 'THE SILENT GATE',
-      hint: '先向近处转桥踩下第一踏板，再转至上方穿过传送拱门激活第二踏板，最后转往右上方登阶。',
-      guide: '轻触石阶行走 · 转轮支持三向旋转，拱门连通彼岸',
+      initialCam: 0,
+      previewCam: 1,
+      hint: '先向近处转桥踩下第一踏板，再穿过拱门激活第二踏板，最后滑动屏幕切换视角，从侧向错视踏上高台。',
+      guide: '滑动屏幕旋转视角 · 转轮支持三向旋转，切换视角可拼接错位天梯',
       palette: {
         skyTop: '#df7d72',
         skyMid: '#f2b199',
@@ -568,8 +693,8 @@
         { id: 'c1_p0', x: 0, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
         { id: 'c1_p1', x: 2, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
         { id: 'c1_p2', x: 2, y: -3, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c1_dec_t', x: 5, y: -5, z: 0, h: 3.6, type: 'tower', walkable: false, windowSide: 'left' },
-        { id: 'c1_dec_sp', x: 5, y: -5, z: 3.6, h: 1.4, type: 'spire', walkable: false },
+        { id: 'c1_dec_t', x: 4, y: -7, z: 1, h: 4.2, type: 'tower', walkable: false, windowSide: 'left' },
+        { id: 'c1_dec_sp', x: 4, y: -7, z: 5.2, h: 1.4, type: 'spire', walkable: false },
 
         // Start & West walkway
         { id: 'c1_start', x: 0, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true },
@@ -608,20 +733,32 @@
             { id: 'c1_e1_p', x: 5, y: 0, z: -4, h: 2, type: 'pillar', walkable: false },
             { id: 'c1_e1_land', x: 5, y: 0, z: -2, h: 1, type: 'block', walkable: true },
             { id: 'c1_e1_st', x: 5, y: -1, z: -2, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c1_e1_mid', x: 5, y: -2, z: -1, h: 1, type: 'block', walkable: true }
+            { id: 'c1_e1_mid', x: 5, y: -2, z: -1, h: 1, type: 'block', walkable: true },
+            { id: 'c1_e1_mid2', x: 5, y: -3, z: -1, h: 1, type: 'block', walkable: true },
+            { id: 'c1_e1_mid3', x: 5, y: -4, z: -1, h: 1, type: 'block', walkable: true, goldTrim: true }
           ]
         },
         {
           id: 'elev2',
           triggeredBy: 'sw2',
-          dzActive: 1,
+          dzActive: 1, // raises (7,-7,2) to (7,-7,3), matching (5,-5,1) + (+2,-2,+2) completely clear of crank wheel!
           blocks: [
-            { id: 'c1_e2_st', x: 5, y: -3, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c1_altar', x: 5, y: -4, z: 1, h: 1, type: 'altar', walkable: true }
+            { id: 'c1_pl2', x: 7, y: -7, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
+            { id: 'c1_opt_in', x: 7, y: -7, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c1_e2_st', x: 6, y: -7, z: 2, h: 1, type: 'stair', dir: '-x', walkable: true },
+            { id: 'c1_altar', x: 5, y: -7, z: 3, h: 1, type: 'altar', walkable: true }
           ]
         }
       ],
-      opticalLinks: []
+      opticalLinks: [
+        {
+          id: 'opt_c1',
+          fromId: 'c1_e1_mid3',
+          toId: 'c1_opt_in',
+          requiredCam: 1,
+          condition: (st) => st.cam === 1 && st.elevs.elev1 === 1 && st.elevs.elev2 === 1
+        }
+      ]
     },
 
     // -----------------------------------------------------------------------
@@ -632,8 +769,10 @@
       roman: 'CHAPTER II',
       name: '错视双桥',
       en: 'TWIN ILLUSIONS',
-      hint: '踩下下方踏板后，先往右上方利用第一重错视登上浮岛踩下第二踏板，再经上方拱门借第二重错视登顶。',
-      guide: '错视机制：不同深度的石阶在等轴视角下可首尾相连',
+      initialCam: 0,
+      previewCam: 1,
+      hint: '先在初始视角踏上第一重错视浮岛开启第二踏板，再穿过拱门并滑动旋转视角 90°，拼合第二重高空错视。',
+      guide: '双视角错视 · 两座天桥分别在不同旋转视角下连通',
       palette: {
         skyTop: '#4e8a8d',
         skyMid: '#91c2bf',
@@ -665,11 +804,10 @@
         { id: 'c2_sw1', x: 2, y: 4, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
         { id: 'c2_doorA', x: 2, y: -2, z: 0, h: 1, type: 'portal', portalTo: 'c2_doorB', portalFace: '-y', walkable: true },
 
-        // Upper West Sky Ledge -> leads to Optical Bridge #2 at (2,-3,2) (clears doorA arch!)
-        { id: 'c2_lp0', x: 0, y: -3, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
-        { id: 'c2_doorB', x: 0, y: -3, z: 2, h: 1, type: 'portal', portalTo: 'c2_doorA', portalFace: '-y', walkable: true },
-        { id: 'c2_ledge1', x: 1, y: -3, z: 2, h: 1, type: 'block', walkable: true },
-        { id: 'c2_ledge2', x: 2, y: -3, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true }
+        // Upper West Sky Ledge -> extends -y to (1,-4,2), optically connects in cam=1 to (3,-7,4)!
+        { id: 'c2_lp0', x: 1, y: -3, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
+        { id: 'c2_doorB', x: 1, y: -3, z: 2, h: 1, type: 'portal', portalTo: 'c2_doorA', portalFace: '-y', walkable: true },
+        { id: 'c2_ledge2', x: 1, y: -4, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true }
       ],
       cranks: [
         {
@@ -691,7 +829,7 @@
         {
           id: 'elev1',
           triggeredBy: 'sw1',
-          dzActive: 1, // (7,3,1 -> 2), matches (4,1,0) +x!
+          dzActive: 1, // (7,3,1 -> 2), matches (4,1,0) +x in cam=0!
           blocks: [
             { id: 'c2_plumbA', x: 7, y: 3, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
             { id: 'c2_islA_in', x: 7, y: 3, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true },
@@ -702,14 +840,14 @@
         {
           id: 'elev2',
           triggeredBy: 'sw2',
-          dzActive: 2, // (5,-1,2 -> 4), matches (2,-3,2) +x!
+          dzActive: 2, // (3,-7,2 -> 4), matches (1,-5,2) + (+2,-2,+2) in cam=1!
           blocks: [
-            { id: 'c2_plumbB', x: 5, y: -1, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
-            { id: 'c2_optB_in', x: 5, y: -1, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
-            { id: 'c2_stB', x: 5, y: -2, z: 2, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c2_altar', x: 5, y: -3, z: 3, h: 1, type: 'altar', walkable: true },
-            { id: 'c2_back_t', x: 5, y: -4, z: 3, h: 2.2, type: 'tower', walkable: false },
-            { id: 'c2_back_sp', x: 5, y: -4, z: 5.2, h: 1.1, type: 'spire', walkable: false }
+            { id: 'c2_plumbB', x: 3, y: -7, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
+            { id: 'c2_optB_in', x: 3, y: -7, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c2_stB', x: 2, y: -7, z: 2, h: 1, type: 'stair', dir: '-x', walkable: true },
+            { id: 'c2_altar', x: 1, y: -7, z: 3, h: 1, type: 'altar', walkable: true },
+            { id: 'c2_back_t', x: 0, y: -7, z: 3, h: 2.2, type: 'tower', walkable: false },
+            { id: 'c2_back_sp', x: 0, y: -7, z: 5.2, h: 1.1, type: 'spire', walkable: false }
           ]
         }
       ],
@@ -718,13 +856,15 @@
           id: 'opt_c2_1',
           fromId: 'c2_arm2',
           toId: 'c2_islA_in',
-          condition: (st) => st.cranks.crank1 === 1 && st.elevs.elev1 === 1
+          requiredCam: 0,
+          condition: (st) => st.cam === 0 && st.cranks.crank1 === 1 && st.elevs.elev1 === 1
         },
         {
           id: 'opt_c2_2',
           fromId: 'c2_ledge2',
           toId: 'c2_optB_in',
-          condition: (st) => st.elevs.elev2 === 1
+          requiredCam: 1,
+          condition: (st) => st.cam === 1 && st.elevs.elev2 === 1
         }
       ]
     },
@@ -737,8 +877,10 @@
       roman: 'CHAPTER III',
       name: '潮汐双碑',
       en: 'TWIN TOTEMS',
-      hint: '将两座方尖碑接驳过海，踩下全部两枚踏板后，把二号方尖碑滑移回中段即可拼合悬空天阶。',
-      guide: '双碑接驳：两条海面轨道上的方尖碑可以首尾相接渡人',
+      initialCam: 1,
+      previewCam: 0,
+      hint: '接驳双碑开启两枚踏板后，把二号方尖碑滑回中段，再旋转视角寻找高空祭坛的错视连接角度！',
+      guide: '双碑渡海 · 旋转视角方能看见方尖碑与圣阶的错视对接',
       palette: {
         skyTop: '#a65d68',
         skyMid: '#d99890',
@@ -827,7 +969,8 @@
           id: 'opt_c3',
           fromId: 'c3_totemB_top',
           toId: 'c3_opt_in',
-          condition: (st) => st.sliders.totemB === 2 && st.elevs.elev2 === 1
+          requiredCam: 0,
+          condition: (st) => st.cam === 0 && st.sliders.totemB === 2 && st.elevs.elev2 === 1
         }
       ]
     },
@@ -840,8 +983,10 @@
       roman: 'CHAPTER IV',
       name: '镜塔迷宫',
       en: 'MIRROR LABYRINTH',
-      hint: '先用左转轮升起水下右转轮，再乘月光方尖碑往近处穿过星门升起高塔，最后渡回右转轮登顶。',
-      guide: '星夜迷宫 · 结合双三向转轮、滑移石柱与月光星门',
+      initialCam: 3,
+      previewCam: 0,
+      hint: '唤醒水下右转轮并经由星门开启高塔后，先旋转视角至正位，再转出右转轮悬臂以错视登顶。',
+      guide: '星夜迷宫 · 旋转屏幕探索盲区机关，拼合月光天梯',
       palette: {
         skyTop: '#242748',
         skyMid: '#484a77',
@@ -941,7 +1086,8 @@
           id: 'opt_c4',
           fromId: 'c4_armB',
           toId: 'c4_opt_in',
-          condition: (st) => st.switches.sw1 && st.cranks.crankB === 1 && st.elevs.elev2 === 1
+          requiredCam: 0,
+          condition: (st) => st.cam === 0 && st.switches.sw1 && st.cranks.crankB === 1 && st.elevs.elev2 === 1
         }
       ]
     },
@@ -954,8 +1100,10 @@
       roman: 'CHAPTER V',
       name: '穹顶圣殿',
       en: 'THE MONUMENT',
-      hint: '借方尖碑唤醒中心转桥，往左踩下第二踏板后，先往右错视开启第三踏板，再往北入星门从高处错视加冕。',
-      guide: '终章 · 三枚机关、三向转桥、星门与双重错视天梯',
+      initialCam: 0,
+      previewCam: 1,
+      hint: '在初始视角借第一错视开启第三踏板；经星门登上云端走廊后，滑动旋转视角 90° 拼合最终加冕之桥！',
+      guide: '终章 · 转动空间视角切换两种几何定律以完成加冕',
       palette: {
         skyTop: '#3e5e96',
         skyMid: '#9ab0d6',
@@ -989,10 +1137,10 @@
         { id: 'c5_sw2', x: 1, y: 1, z: 0, h: 1, type: 'switch', switchId: 'sw2', walkable: true },
         { id: 'c5_doorA', x: 3, y: -1, z: 0, h: 1, type: 'portal', portalTo: 'c5_doorB', portalFace: '-y', walkable: true },
 
-        // High Dawn Terrace -> open sky (1..2, -4, 1) -> Final Escher Sky Bridge (V-shape, zero overlap!)
-        { id: 'c5_dp0', x: 1, y: -4, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
-        { id: 'c5_doorB', x: 1, y: -4, z: 1, h: 1, type: 'portal', portalTo: 'c5_doorA', portalFace: '-y', walkable: true },
-        { id: 'c5_dawn1', x: 2, y: -4, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true }
+        // High Dawn Terrace -> extends -y to (1,-4,2), optically connects in cam=1 to (3,-7,4)!
+        { id: 'c5_dp0', x: 1, y: -3, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
+        { id: 'c5_doorB', x: 1, y: -3, z: 2, h: 1, type: 'portal', portalTo: 'c5_doorA', portalFace: '-y', walkable: true },
+        { id: 'c5_dawn1', x: 1, y: -4, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true }
       ],
       sliders: [
         {
@@ -1040,13 +1188,13 @@
         {
           id: 'elev2',
           triggeredBy: 'sw3',
-          dzActive: 2, // (5,-2,1->3) matches (2,-4,1) +x!
+          dzActive: 2, // (3,-7,2->4) matches (1,-5,2) + (+2,-2,+2) in cam=1!
           blocks: [
-            { id: 'c5_plumb2', x: 5, y: -2, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
-            { id: 'c5_opt2_in', x: 5, y: -2, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true },
-            { id: 'c5_st2', x: 5, y: -3, z: 1, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c5_crown', x: 5, y: -4, z: 2, h: 1, type: 'block', walkable: true, arch: true },
-            { id: 'c5_altar', x: 5, y: -5, z: 2, h: 1, type: 'altar', walkable: true }
+            { id: 'c5_plumb2', x: 3, y: -7, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
+            { id: 'c5_opt2_in', x: 3, y: -7, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c5_st2', x: 2, y: -7, z: 2, h: 1, type: 'stair', dir: '-x', walkable: true },
+            { id: 'c5_crown', x: 1, y: -7, z: 3, h: 1, type: 'block', walkable: true, arch: true },
+            { id: 'c5_altar', x: 0, y: -7, z: 3, h: 1, type: 'altar', walkable: true }
           ]
         }
       ],
@@ -1055,13 +1203,15 @@
           id: 'opt_c5_1',
           fromId: 'c5_arm1',
           toId: 'c5_opt1_in',
-          condition: (st) => st.switches.sw1 && st.elevs.elev1 === 1 && st.cranks.crank1 === 2
+          requiredCam: 0,
+          condition: (st) => st.cam === 0 && st.switches.sw1 && st.elevs.elev1 === 1 && st.cranks.crank1 === 2
         },
         {
           id: 'opt_c5_2',
           fromId: 'c5_dawn1',
           toId: 'c5_opt2_in',
-          condition: (st) => st.elevs.elev2 === 1
+          requiredCam: 1,
+          condition: (st) => st.cam === 1 && st.elevs.elev2 === 1
         }
       ]
     }
@@ -1290,10 +1440,13 @@
     cleared: new Set(),
     playerTileId: null,
     walkQueue: [],
-    walkSeg: null, // { fromId, toId, optical, t, dur }
+    walkSeg: null,
     idleTime: 0,
-    logical: { cranks: {}, sliders: {}, switches: {}, elevs: {} },
+    stats: { steps: 0, rotations: 0 },
+    logical: { cam: 0, cranks: {}, sliders: {}, switches: {}, elevs: {} },
     anim: {
+      camYaw: 0,
+      camTargetYaw: 0,
       crankAngles: {},
       crankTargets: {},
       sliderSteps: {},
@@ -1304,7 +1457,7 @@
     particles: [],
     ripples: [],
     seamGlows: [],
-    cam: { cx: viewW / 2, cy: viewH * 0.56, S: 36 },
+    cam: { cx: viewW / 2, cy: viewH * 0.56, S: 36, midX: 3, midY: 0 },
     drag: null,
     wasOpticalActive: new Set()
   };
@@ -1326,63 +1479,87 @@
   }));
 
   function computeCamera(chapter) {
-    // Include max extents across all mechanisms so screen never jumps!
-    let minSx = Infinity, maxSx = -Infinity, minSy = Infinity, maxSy = -Infinity;
-    const sampleBox = (x, y, z, h = 1) => {
-      for (const dx of [-0.55, 0.55]) {
-        for (const dy of [-0.55, 0.55]) {
-          for (const dz of [0, h]) {
-            const p = projectRaw(x + dx, y + dy, z + dz, 0, 0, 1);
-            minSx = Math.min(minSx, p.sx);
-            maxSx = Math.max(maxSx, p.sx);
-            minSy = Math.min(minSy, p.sy);
-            maxSy = Math.max(maxSy, p.sy);
-          }
-        }
-      }
+    // 1. Compute world bounding box centroid so camera rotates smoothly around the monument center
+    let wMinX = Infinity, wMaxX = -Infinity, wMinY = Infinity, wMaxY = -Infinity;
+    const expandWorld = (x, y) => {
+      wMinX = Math.min(wMinX, x - 0.55); wMaxX = Math.max(wMaxX, x + 0.55);
+      wMinY = Math.min(wMinY, y - 0.55); wMaxY = Math.max(wMaxY, y + 0.55);
     };
-    for (const b of chapter.staticBlocks) {
-      sampleBox(b.x, b.y, b.z, b.h || 1);
-    }
+    const allPts = [];
+    const addBox = (x, y, z, h = 1) => {
+      expandWorld(x, y);
+      allPts.push({ x, y, z, h });
+    };
+
+    for (const b of chapter.staticBlocks) addBox(b.x, b.y, b.z, b.h || 1);
     for (const sl of chapter.sliders) {
       for (const step of [sl.minStep, sl.maxStep]) {
-        const ox = sl.axis === 'x' ? step : 0;
-        const oy = sl.axis === 'y' ? step : 0;
-        sampleBox(sl.baseX + ox, sl.baseY + oy, sl.baseZ, 1.2);
+        addBox(sl.baseX + (sl.axis === 'x' ? step : 0), sl.baseY + (sl.axis === 'y' ? step : 0), sl.baseZ, 1.2);
       }
     }
     for (const cr of chapter.cranks) {
       const angles = cr.stateAngles || [0, -90];
       const dzMax = cr.dzElevator ? cr.dzElevator.dzActive : 0;
       for (const ang of angles) {
-        sampleBox(cr.pivot.x, cr.pivot.y, cr.pivot.z + dzMax, 1);
+        addBox(cr.pivot.x, cr.pivot.y, cr.pivot.z + dzMax, 1);
         for (const a of cr.arms) {
           const r = rotateOffset(a.dx, a.dy, ang);
-          sampleBox(cr.pivot.x + r.dx, cr.pivot.y + r.dy, cr.pivot.z + dzMax, 1);
+          addBox(cr.pivot.x + r.dx, cr.pivot.y + r.dy, cr.pivot.z + dzMax, 1);
         }
       }
     }
     for (const el of chapter.elevators) {
       for (const dz of [0, el.dzActive]) {
-        for (const eb of el.blocks) {
-          sampleBox(eb.x, eb.y, eb.z + dz, eb.h || 1);
+        for (const eb of el.blocks) addBox(eb.x, eb.y, eb.z + dz, eb.h || 1);
+      }
+    }
+
+    const midX = (wMinX + wMaxX) * 0.5;
+    const midY = (wMinY + wMaxY) * 0.5;
+
+    // 2. Compute safe screen extent across ALL 4 cardinal camera angles so nothing ever clips on rotation!
+    let minSx = Infinity, maxSx = -Infinity, minSy = Infinity, maxSy = -Infinity;
+    for (let camIdx = 0; camIdx < 4; camIdx++) {
+      const yaw = camIdx * Math.PI / 2;
+      for (const pt of allPts) {
+        for (const dx of [-0.55, 0.55]) {
+          for (const dy of [-0.55, 0.55]) {
+            for (const dz of [0, pt.h]) {
+              const p = projectRaw(pt.x + dx, pt.y + dy, pt.z + dz, 0, 0, 1, yaw, midX, midY);
+              minSx = Math.min(minSx, p.sx);
+              maxSx = Math.max(maxSx, p.sx);
+              minSy = Math.min(minSy, p.sy);
+              maxSy = Math.max(maxSy, p.sy);
+            }
+          }
         }
       }
     }
 
     const spanX = Math.max(4, maxSx - minSx + 0.8);
     const spanY = Math.max(4, maxSy - minSy + 1.4);
-    const availW = viewW * 0.80;
-    const availH = viewH * 0.58;
-    const S = Math.max(20, Math.min(50, Math.min(availW / spanX, availH / spanY)));
-    const midX = (minSx + maxSx) * 0.5;
-    const midY = (minSy + maxSy) * 0.5;
+    const availW = viewW * 0.82;
+    const availH = viewH * 0.56;
+    const S = Math.max(18, Math.min(48, Math.min(availW / spanX, availH / spanY)));
+    const sMidX = (minSx + maxSx) * 0.5;
+    const sMidY = (minSy + maxSy) * 0.5;
     state.cam.S = S;
-    state.cam.cx = viewW * 0.5 - midX * S;
-    state.cam.cy = viewH * 0.50 - midY * S;
+    state.cam.midX = midX;
+    state.cam.midY = midY;
+    state.cam.cx = viewW * 0.5 - sMidX * S;
+    state.cam.cy = viewH * 0.47 - sMidY * S;
   }
 
-  function loadChapter(idx, solvedPreview = false) {
+  function pickRandomChapter() {
+    let lastId = null;
+    try { lastId = parseInt(sessionStorage.getItem('mv_last_chapter') || '', 10); } catch (_) {}
+    const pool = CHAPTERS.map((_, i) => i).filter(i => CHAPTERS[i].id !== lastId);
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    try { sessionStorage.setItem('mv_last_chapter', String(CHAPTERS[chosen].id)); } catch (_) {}
+    return chosen;
+  }
+
+  function loadChapter(idx, solvedPreview = false, overrideCam = null) {
     state.chapterIdx = idx;
     const ch = CHAPTERS[idx];
     state.playerTileId = ch.startId;
@@ -1392,9 +1569,16 @@
     state.ripples = [];
     state.seamGlows = [];
     state.wasOpticalActive = new Set();
+    state.stats = { steps: 0, rotations: 0 };
 
-    state.logical = { cranks: {}, sliders: {}, switches: {}, elevs: {} };
+    const initCam = overrideCam !== null
+      ? overrideCam
+      : (solvedPreview && ch.previewCam !== undefined ? ch.previewCam : (ch.initialCam || 0));
+
+    state.logical = { cam: ((initCam % 4) + 4) % 4, cranks: {}, sliders: {}, switches: {}, elevs: {} };
     state.anim = {
+      camYaw: state.logical.cam * Math.PI / 2,
+      camTargetYaw: state.logical.cam * Math.PI / 2,
       crankAngles: {},
       crankTargets: {},
       sliderSteps: {},
@@ -1435,17 +1619,17 @@
     }
 
     if (solvedPreview) {
-      // Place traveler right before the optical seam or mid-bridge so screenshot tells the story!
+      // Place traveler cleanly on an interesting bridge tile for preview!
       const world = buildWorld(ch, state.anim, state.logical);
-      for (const ol of ch.opticalLinks) {
-        if (world.byId.has(ol.fromId)) {
-          state.playerTileId = ol.fromId;
-        }
+      const matchingLink = ch.opticalLinks.find(ol => ol.condition(state.logical)) || ch.opticalLinks[0];
+      if (matchingLink && world.byId.has(matchingLink.fromId)) {
+        state.playerTileId = matchingLink.fromId;
       }
     }
 
     computeCamera(ch);
     updateHUD();
+    updateOrbitDots();
   }
 
   // UI Refs
@@ -1461,6 +1645,23 @@
   const clearTitle = document.getElementById('clearTitle');
   const clearSub = document.getElementById('clearSub');
   const btnNextChapter = document.getElementById('btnNextChapter');
+  const orbitDotEls = Array.from(document.querySelectorAll('#orbitDots .orbit-dot'));
+
+  function updateOrbitDots() {
+    orbitDotEls.forEach((dot, i) => {
+      dot.classList.toggle('active', i === state.logical.cam);
+    });
+  }
+
+  function rotateCameraStep(dirDelta) {
+    if (state.mode !== 'playing' || state.walkSeg) return;
+    AudioEngine.unlock();
+    AudioEngine.rotate();
+    state.stats.rotations += 1;
+    state.anim.camTargetYaw += dirDelta * (Math.PI / 2);
+    state.logical.cam = ((Math.round(state.anim.camTargetYaw / (Math.PI / 2)) % 4) + 4) % 4;
+    updateOrbitDots();
+  }
 
   let toastTimer = null;
   function showToast(msg, duration = 2600) {
@@ -1518,7 +1719,7 @@
 
   document.getElementById('btnStart').addEventListener('click', () => {
     AudioEngine.click();
-    startPlaying(0);
+    startPlaying(pickRandomChapter());
   });
   document.getElementById('btnTitleChapters').addEventListener('click', () => {
     AudioEngine.unlock();
@@ -1535,7 +1736,7 @@
   });
   document.getElementById('btnHint').addEventListener('click', () => {
     AudioEngine.click();
-    showToast(CHAPTERS[state.chapterIdx].hint, 3800);
+    showToast(CHAPTERS[state.chapterIdx].hint, 4200);
   });
   document.getElementById('btnReset').addEventListener('click', () => {
     AudioEngine.click();
@@ -1547,140 +1748,176 @@
     e.currentTarget.style.opacity = on ? '1' : '0.45';
     showToast(on ? '音律已开启' : '已静音', 1400);
   });
+  document.getElementById('btnOrbitLeft').addEventListener('click', () => rotateCameraStep(-1));
+  document.getElementById('btnOrbitRight').addEventListener('click', () => rotateCameraStep(1));
   btnNextChapter.addEventListener('click', () => {
     AudioEngine.click();
     clearModal.classList.remove('open');
-    if (state.chapterIdx < CHAPTERS.length - 1) {
-      startPlaying(state.chapterIdx + 1);
-    } else {
-      startPlaying(0);
-    }
+    startPlaying(pickRandomChapter());
   });
   document.getElementById('btnReplayChapter').addEventListener('click', () => {
     AudioEngine.click();
     clearModal.classList.remove('open');
     startPlaying(state.chapterIdx);
   });
+  document.getElementById('btnPickFromClear').addEventListener('click', () => {
+    AudioEngine.click();
+    clearModal.classList.remove('open');
+    openChapterList();
+  });
 
   // =========================================================================
-  // 6. DRAWING PRIMITIVES (Monument Valley Aesthetic)
+  // 6. CAMERA-AWARE 3D DRAWING PRIMITIVES (Monument Valley Aesthetic)
   // =========================================================================
-  function getIsoBlockVerts(x, y, z, h, cx, cy, S, shrink = 0) {
-    const r = 0.5 - shrink;
-    const p = (dx, dy, dz) => projectRaw(x + dx, y + dy, z + dz, cx, cy, S);
-    return {
-      tN: p(-r, -r, h),
-      tE: p( r, -r, h),
-      tS: p( r,  r, h),
-      tW: p(-r,  r, h),
-      bE: p( r, -r, 0),
-      bS: p( r,  r, 0),
-      bW: p(-r,  r, 0)
-    };
+  function getOrientedQuad(x0, x1, y0, y1, zTop, shrink = 0) {
+    const x0s = x0 + shrink, x1s = x1 - shrink;
+    const y0s = y0 + shrink, y1s = y1 - shrink;
+    return [
+      projectWorld(x0s, y0s, zTop),
+      projectWorld(x1s, y0s, zTop),
+      projectWorld(x1s, y1s, zTop),
+      projectWorld(x0s, y1s, zTop)
+    ];
   }
 
-  function drawBox(b, pal, cx, cy, S, highlightAlpha = 0) {
+  function drawOrientedBox(x0, x1, y0, y1, z0, z1, pal, opts = {}) {
+    const yaw = state.anim.camYaw;
+    const p = projectWorld;
+    const faces = [
+      {
+        nx: 1, ny: 0,
+        riser: opts.riserDir === '+x' || opts.riserDir === '-x',
+        pts: [p(x1, y0, z1), p(x1, y1, z1), p(x1, y1, z0), p(x1, y0, z0)]
+      },
+      {
+        nx: -1, ny: 0,
+        riser: opts.riserDir === '+x' || opts.riserDir === '-x',
+        pts: [p(x0, y1, z1), p(x0, y0, z1), p(x0, y0, z0), p(x0, y1, z0)]
+      },
+      {
+        nx: 0, ny: 1,
+        riser: opts.riserDir === '+y' || opts.riserDir === '-y',
+        pts: [p(x0, y1, z1), p(x1, y1, z1), p(x1, y1, z0), p(x0, y1, z0)]
+      },
+      {
+        nx: 0, ny: -1,
+        riser: opts.riserDir === '+y' || opts.riserDir === '-y',
+        pts: [p(x1, y0, z1), p(x0, y0, z1), p(x0, y0, z0), p(x1, y0, z0)]
+      }
+    ];
+    for (const f of faces) {
+      if (isFaceVisible(f.nx, f.ny, yaw)) {
+        poly(ctx, f.pts, shadeSide(f.nx, f.ny, yaw, pal, f.riser), pal.edge, opts.edgeW || 0.65);
+      }
+    }
+    const topPts = [p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1)];
+    poly(ctx, topPts, opts.topCol || pal.top, pal.edge, opts.topEdgeW || 0.8);
+    if (opts.goldTrim) {
+      const iv = getOrientedQuad(x0, x1, y0, y1, z1, 0.14);
+      poly(ctx, iv, null, pal.accent, 1.5);
+    }
+  }
+
+  function drawArchRecessOnFace(cxW, cyW, zBase, wHalf, hArch, nx, ny, pal, outline = null) {
+    const p = projectWorld;
+    let pts;
+    if (Math.abs(nx) > 0.5) {
+      const xf = cxW + nx * 0.502;
+      pts = [
+        p(xf, cyW - wHalf, zBase),
+        p(xf, cyW + wHalf, zBase),
+        p(xf, cyW + wHalf, zBase + hArch * 0.78),
+        p(xf, cyW,         zBase + hArch),
+        p(xf, cyW - wHalf, zBase + hArch * 0.78)
+      ];
+    } else {
+      const yf = cyW + ny * 0.502;
+      pts = [
+        p(cxW - wHalf, yf, zBase),
+        p(cxW + wHalf, yf, zBase),
+        p(cxW + wHalf, yf, zBase + hArch * 0.78),
+        p(cxW,         yf, zBase + hArch),
+        p(cxW - wHalf, yf, zBase + hArch * 0.78)
+      ];
+    }
+    poly(ctx, pts, pal.darkAccent, outline, outline ? 0.8 : 0);
+  }
+
+  function drawBox(b, pal, highlightAlpha = 0) {
     const h = b.h || 1;
-    const v = getIsoBlockVerts(b.x, b.y, b.z, h, cx, cy, S);
-
-    // Top face
-    let topCol = pal.top;
-    if (b.goldTrim) topCol = '#fff6dc';
-    poly(ctx, [v.tN, v.tE, v.tS, v.tW], topCol, pal.edge, 0.8);
-
-    // Left (+y) face
-    poly(ctx, [v.tW, v.tS, v.bS, v.bW], pal.left, pal.edge, 0.65);
-
-    // Right (+x) face
-    poly(ctx, [v.tS, v.tE, v.bE, v.bS], pal.right, pal.edge, 0.65);
-
-    // Subtle gold inlay border on optical bridge entrances
-    if (b.goldTrim) {
-      const iv = getIsoBlockVerts(b.x, b.y, b.z, h, cx, cy, S, 0.14);
-      poly(ctx, [iv.tN, iv.tE, iv.tS, iv.tW], null, pal.accent, 1.5);
-    }
-
-    // Optional architectural window/arch recess on tower faces
-    if (b.windowSide === 'left' || b.windowSide === 'right') {
-      const isLeft = b.windowSide === 'left';
+    const topCol = b.goldTrim ? '#fff6dc' : pal.top;
+    drawOrientedBox(b.x - 0.5, b.x + 0.5, b.y - 0.5, b.y + 0.5, b.z, b.z + h, pal, {
+      topCol,
+      goldTrim: !!b.goldTrim
+    });
+    const yaw = state.anim.camYaw;
+    if (b.windowSide) {
       const wZ = b.z + h * 0.45;
-      const pts = isLeft ? [
-        projectRaw(b.x - 0.18, b.y + 0.501, wZ, cx, cy, S),
-        projectRaw(b.x + 0.18, b.y + 0.501, wZ, cx, cy, S),
-        projectRaw(b.x + 0.18, b.y + 0.501, wZ + 0.72, cx, cy, S),
-        projectRaw(b.x,        b.y + 0.501, wZ + 0.92, cx, cy, S),
-        projectRaw(b.x - 0.18, b.y + 0.501, wZ + 0.72, cx, cy, S)
-      ] : [
-        projectRaw(b.x + 0.501, b.y - 0.18, wZ, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y + 0.18, wZ, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y + 0.18, wZ + 0.72, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y,        wZ + 0.92, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y - 0.18, wZ + 0.72, cx, cy, S)
-      ];
-      poly(ctx, pts, pal.darkAccent, 'rgba(255,255,255,0.2)', 0.6);
+      const nx = b.windowSide === 'right' ? 1 : 0;
+      const ny = b.windowSide === 'left' ? 1 : 0;
+      if (isFaceVisible(nx, ny, yaw)) {
+        drawArchRecessOnFace(b.x, b.y, wZ, 0.18, 0.92, nx, ny, pal, 'rgba(255,255,255,0.2)');
+      } else if (isFaceVisible(-nx, -ny, yaw)) {
+        drawArchRecessOnFace(b.x, b.y, wZ, 0.18, 0.92, -nx, -ny, pal, 'rgba(255,255,255,0.2)');
+      }
     }
-
-    // Subtle decorative side lancet arch
     if (b.deco === 'archRight' || b.deco === 'archLeft') {
-      const isR = b.deco === 'archRight';
-      const pts = isR ? [
-        projectRaw(b.x + 0.501, b.y - 0.22, b.z + 0.05, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y + 0.22, b.z + 0.05, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y + 0.22, b.z + 0.62, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y,        b.z + 0.80, cx, cy, S),
-        projectRaw(b.x + 0.501, b.y - 0.22, b.z + 0.62, cx, cy, S)
-      ] : [
-        projectRaw(b.x - 0.22, b.y + 0.501, b.z + 0.05, cx, cy, S),
-        projectRaw(b.x + 0.22, b.y + 0.501, b.z + 0.05, cx, cy, S),
-        projectRaw(b.x + 0.22, b.y + 0.501, b.z + 0.62, cx, cy, S),
-        projectRaw(b.x,        b.y + 0.501, b.z + 0.80, cx, cy, S),
-        projectRaw(b.x - 0.22, b.y + 0.501, b.z + 0.62, cx, cy, S)
-      ];
-      poly(ctx, pts, pal.darkAccent, null);
+      const nx = b.deco === 'archRight' ? 1 : 0;
+      const ny = b.deco === 'archLeft' ? 1 : 0;
+      if (isFaceVisible(nx, ny, yaw)) {
+        drawArchRecessOnFace(b.x, b.y, b.z + 0.05, 0.22, 0.75, nx, ny, pal);
+      }
     }
-
-    // Walkable highlight
     if (highlightAlpha > 0.01) {
-      poly(ctx, [v.tN, v.tE, v.tS, v.tW], `rgba(255, 244, 210, ${highlightAlpha})`, null);
+      const q = getOrientedQuad(b.x - 0.5, b.x + 0.5, b.y - 0.5, b.y + 0.5, b.z + h, 0);
+      poly(ctx, q, `rgba(255, 244, 210, ${highlightAlpha})`, null);
     }
   }
 
-  function drawSpire(b, pal, cx, cy, S) {
+  function drawPyramidFaces(x, y, zBase, zTip, r, pal) {
+    const yaw = state.anim.camYaw;
+    const p = projectWorld;
+    const tip = p(x, y, zTip);
+    const nw = p(x - r, y - r, zBase);
+    const ne = p(x + r, y - r, zBase);
+    const se = p(x + r, y + r, zBase);
+    const sw = p(x - r, y + r, zBase);
+    const sides = [
+      { nx: 0,  ny: -1, a: ne, b: nw },
+      { nx: 1,  ny:  0, a: se, b: ne },
+      { nx: 0,  ny:  1, a: sw, b: se },
+      { nx: -1, ny:  0, a: nw, b: sw }
+    ];
+    for (const f of sides) {
+      if (isFaceVisible(f.nx, f.ny, yaw)) {
+        poly(ctx, [f.a, f.b, tip], shadeSide(f.nx, f.ny, yaw, pal), pal.edge, 0.65);
+      }
+    }
+    return tip;
+  }
+
+  function drawSpire(b, pal, S) {
     const h = b.h || 1.4;
-    const base = getIsoBlockVerts(b.x, b.y, b.z, 0, cx, cy, S, 0.08);
-    const tip = projectRaw(b.x, b.y, b.z + h, cx, cy, S);
-    poly(ctx, [base.bW, base.bS, tip], pal.left, pal.edge, 0.7);
-    poly(ctx, [base.bS, base.bE, tip], pal.right, pal.edge, 0.7);
-    // Tiny golden finial orb
+    const tip = drawPyramidFaces(b.x, b.y, b.z, b.z + h, 0.42, pal);
     ctx.beginPath();
     ctx.arc(tip.sx, tip.sy - 2, S * 0.08, 0, Math.PI * 2);
     ctx.fillStyle = pal.accent;
     ctx.fill();
   }
 
-  function drawPendant(b, pal, cx, cy, S) {
-    const top = getIsoBlockVerts(b.x, b.y, b.z + b.h, 0, cx, cy, S, 0.12);
-    const tip = projectRaw(b.x, b.y, b.z - 0.55, cx, cy, S);
-    poly(ctx, [top.bW, top.bS, tip], pal.left, pal.edge, 0.6);
-    poly(ctx, [top.bS, top.bE, tip], pal.right, pal.edge, 0.6);
+  function drawPendant(b, pal) {
+    drawPyramidFaces(b.x, b.y, b.z + b.h, b.z - 0.55, 0.38, pal);
   }
 
-  function drawStair(b, pal, cx, cy, S) {
-    // Draw solid base pedestal below step level so stairs sit cleanly on pillars
-    drawBox({ ...b, type: 'block', h: b.h }, pal, cx, cy, S);
+  function drawStair(b, pal) {
+    // Base pedestal
+    drawBox({ ...b, type: 'block', h: b.h }, pal);
     const steps = 4;
     const dir = b.dir;
     const baseZ = b.z + b.h;
-    const riserCol = pal.riser || pal.right;
+    const stepList = [];
 
-    // Draw back-to-front in isometric painter order:
-    // For -y and -x (climbing away from camera), k=steps-1 is furthest/highest, k=0 is closest/lowest.
-    // For +y and +x (climbing toward camera), k=0 is furthest/lowest, k=steps-1 is closest/highest.
-    const order = (dir === '-y' || dir === '-x')
-      ? [3, 2, 1, 0]
-      : [0, 1, 2, 3];
-
-    for (const k of order) {
+    for (let k = 0; k < steps; k++) {
       let x0 = b.x - 0.5, x1 = b.x + 0.5, y0 = b.y - 0.5, y1 = b.y + 0.5;
       if (dir === '-y') {
         y1 = b.y + 0.5 - k / steps;
@@ -1695,81 +1932,73 @@
         x0 = b.x - 0.5 + k / steps;
         x1 = b.x - 0.5 + (k + 1) / steps;
       }
+      const depth = worldDepth((x0 + x1) * 0.5, (y0 + y1) * 0.5, baseZ + (k + 1) / (steps * 2));
+      stepList.push({ x0, x1, y0, y1, z0: baseZ, z1: baseZ + (k + 1) / steps, depth });
+    }
 
-      const p = (px, py, pz) => projectRaw(px, py, pz, cx, cy, S);
-      const zBot = baseZ;
-      const zTop = baseZ + (k + 1) / steps;
-
-      const tN = p(x0, y0, zTop), tE = p(x1, y0, zTop), tS = p(x1, y1, zTop), tW = p(x0, y1, zTop);
-      const bW = p(x0, y1, zBot), bS = p(x1, y1, zBot), bE = p(x1, y0, zBot);
-
-      // Left (+y) face & Right (+x) face; shade visible riser slightly deeper for crisp stair silhouette
-      const leftFill = (dir === '-y') ? riserCol : pal.left;
-      const rightFill = (dir === '-x') ? riserCol : pal.right;
-      poly(ctx, [tW, tS, bS, bW], leftFill, pal.edge, 0.5);
-      poly(ctx, [tS, tE, bE, bS], rightFill, pal.edge, 0.5);
-      poly(ctx, [tN, tE, tS, tW], pal.top, pal.edge, 0.72);
+    // Dynamic back-to-front sort works accurately at EVERY 360-degree camera angle!
+    stepList.sort((a, c) => a.depth - c.depth);
+    for (const st of stepList) {
+      drawOrientedBox(st.x0, st.x1, st.y0, st.y1, st.z0, st.z1, pal, {
+        riserDir: dir,
+        edgeW: 0.5,
+        topEdgeW: 0.72
+      });
     }
   }
 
-  function drawPortal(b, pal, cx, cy, S, t) {
-    drawBox(b, pal, cx, cy, S);
+  function drawPortal(b, pal, S, t) {
+    drawBox(b, pal);
     const sz = b.z + b.h;
     const face = b.portalFace || '-y';
-    // Build twin-stone doorway frame standing on back edge (-y or -x)
-    let boxCfg;
-    if (face === '-x') {
-      boxCfg = { x: b.x - 0.36, y: b.y, z: sz, h: 1.55 };
-    } else {
-      boxCfg = { x: b.x, y: b.y - 0.36, z: sz, h: 1.55 };
-    }
+    const xC = face === '-x' ? b.x - 0.36 : b.x;
+    const yC = face === '-y' ? b.y - 0.36 : b.y;
     const rX = face === '-x' ? 0.14 : 0.42;
     const rY = face === '-y' ? 0.14 : 0.42;
-    const p = (dx, dy, dz) => projectRaw(boxCfg.x + dx, boxCfg.y + dy, boxCfg.z + dz, cx, cy, S);
-    const tN = p(-rX, -rY, boxCfg.h), tE = p(rX, -rY, boxCfg.h), tS = p(rX, rY, boxCfg.h), tW = p(-rX, rY, boxCfg.h);
-    const bE = p(rX, -rY, 0), bS = p(rX, rY, 0), bW = p(-rX, rY, 0);
+    const fh = 1.55;
+    drawOrientedBox(xC - rX, xC + rX, yC - rY, yC + rY, sz, sz + fh, pal, { edgeW: 0.7, topEdgeW: 0.75 });
+    drawPyramidFaces(xC, yC, sz + fh, sz + fh + 0.32, Math.min(rX, rY), pal);
 
-    poly(ctx, [tW, tS, bS, bW], pal.left, pal.edge, 0.7);
-    poly(ctx, [tS, tE, bE, bS], pal.right, pal.edge, 0.7);
-    poly(ctx, [tN, tE, tS, tW], pal.top, pal.edge, 0.75);
-
-    // Subtle crowning pediment cap
-    const cap = p(0, 0, boxCfg.h + 0.32);
-    poly(ctx, [tW, tS, cap], pal.left, pal.edge, 0.6);
-    poly(ctx, [tS, tE, cap], pal.right, pal.edge, 0.6);
-
-    // Dark keyhole / lancet doorway opening facing camera with faint warm inner glow
+    // Draw dark keyhole doorway opening on whichever broad side currently faces camera!
+    const yaw = state.anim.camYaw;
+    const p = projectWorld;
     const glow = 0.55 + 0.45 * Math.sin(t * 2.4);
-    const doorPts = face === '-x' ? [
-      p(rX + 0.004, -0.22, 0.02),
-      p(rX + 0.004,  0.22, 0.02),
-      p(rX + 0.004,  0.22, 0.92),
-      p(rX + 0.004,  0.00, 1.22),
-      p(rX + 0.004, -0.22, 0.92)
-    ] : [
-      p(-0.22, rY + 0.004, 0.02),
-      p( 0.22, rY + 0.004, 0.02),
-      p( 0.22, rY + 0.004, 0.92),
-      p( 0.00, rY + 0.004, 1.22),
-      p(-0.22, rY + 0.004, 0.92)
-    ];
-    poly(ctx, doorPts, pal.darkAccent, pal.accent, 1.0);
-
-    // Luminous threshold dot / diamond inside arch
-    const dCtr = face === '-x' ? p(rX + 0.006, 0, 0.58) : p(0, rY + 0.006, 0.58);
-    ctx.save();
-    ctx.fillStyle = `rgba(255, 226, 150, ${0.42 + 0.35 * glow})`;
-    ctx.beginPath();
-    ctx.arc(dCtr.sx, dCtr.sy, S * 0.09, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    const broadNormals = face === '-x' ? [1, -1] : [1, -1];
+    for (const sign of broadNormals) {
+      const nx = face === '-x' ? sign : 0;
+      const ny = face === '-y' ? sign : 0;
+      if (!isFaceVisible(nx, ny, yaw)) continue;
+      const doorPts = face === '-x' ? [
+        p(xC + sign * (rX + 0.005), yC - 0.22, sz + 0.02),
+        p(xC + sign * (rX + 0.005), yC + 0.22, sz + 0.02),
+        p(xC + sign * (rX + 0.005), yC + 0.22, sz + 0.92),
+        p(xC + sign * (rX + 0.005), yC,        sz + 1.22),
+        p(xC + sign * (rX + 0.005), yC - 0.22, sz + 0.92)
+      ] : [
+        p(xC - 0.22, yC + sign * (rY + 0.005), sz + 0.02),
+        p(xC + 0.22, yC + sign * (rY + 0.005), sz + 0.02),
+        p(xC + 0.22, yC + sign * (rY + 0.005), sz + 0.92),
+        p(xC,        yC + sign * (rY + 0.005), sz + 1.22),
+        p(xC - 0.22, yC + sign * (rY + 0.005), sz + 0.92)
+      ];
+      poly(ctx, doorPts, pal.darkAccent, pal.accent, 1.0);
+      const dCtr = face === '-x'
+        ? p(xC + sign * (rX + 0.008), yC, sz + 0.58)
+        : p(xC, yC + sign * (rY + 0.008), sz + 0.58);
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 226, 150, ${0.42 + 0.35 * glow})`;
+      ctx.beginPath();
+      ctx.arc(dCtr.sx, dCtr.sy, S * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
-  function drawSwitch(b, pal, cx, cy, S, pressed, t) {
-    drawBox(b, pal, cx, cy, S);
+  function drawSwitch(b, pal, S, pressed, t) {
+    drawBox(b, pal);
     const sz = b.z + b.h;
     const lift = pressed ? 0.01 : 0.08;
-    const c = projectRaw(b.x, b.y, sz + lift, cx, cy, S);
+    const c = projectWorld(b.x, b.y, sz + lift);
     ctx.save();
     ctx.translate(c.sx, c.sy);
     ctx.scale(1, 0.577);
@@ -1795,23 +2024,17 @@
     ctx.restore();
   }
 
-  function drawAltar(b, pal, cx, cy, S, t) {
-    drawBox(b, pal, cx, cy, S);
+  function drawAltar(b, pal, S, t) {
+    drawBox(b, pal);
     const sz = b.z + b.h;
-    // Pedestal step
-    const ped = getIsoBlockVerts(b.x, b.y, sz, 0.16, cx, cy, S, 0.18);
-    poly(ctx, [ped.tW, ped.tS, ped.bS, ped.bW], pal.left, pal.edge, 0.6);
-    poly(ctx, [ped.tS, ped.tE, ped.bE, ped.bS], pal.right, pal.edge, 0.6);
-    poly(ctx, [ped.tN, ped.tE, ped.tS, ped.tW], pal.top, pal.edge, 0.7);
+    drawOrientedBox(b.x - 0.32, b.x + 0.32, b.y - 0.32, b.y + 0.32, sz, sz + 0.16, pal, { edgeW: 0.6, topEdgeW: 0.7 });
 
-    // Floating sacred octahedron crystal
     const floatZ = sz + 0.72 + Math.sin(t * 2.1) * 0.08;
-    const ctr = projectRaw(b.x, b.y, floatZ, cx, cy, S);
+    const ctr = projectWorld(b.x, b.y, floatZ);
     const r = S * 0.25;
     const spin = t * 1.1;
     const dx = Math.cos(spin) * r * 0.75;
 
-    // Halo behind crystal
     ctx.save();
     ctx.beginPath();
     ctx.arc(ctr.sx, ctr.sy, r * 1.45, 0, Math.PI * 2);
@@ -1834,42 +2057,47 @@
     poly(ctx, [botP, midP, rightP], pal.right, 'rgba(255,255,255,0.35)', 0.7);
   }
 
-  function drawTotem(b, pal, cx, cy, S, t) {
-    // Tall sculpted totem column extending down into water; walkable crown at b.z + b.h
+  function drawTotem(b, pal, S, t) {
     const shaft = b.shaft || 2.6;
     const baseZ = b.z - (shaft - b.h);
-    const fullB = { ...b, z: baseZ, h: shaft };
-    drawBox(fullB, pal, cx, cy, S);
-    const topV = getIsoBlockVerts(b.x, b.y, b.z + b.h, 0, cx, cy, S, 0.12);
-    poly(ctx, [topV.bN || topV.tN, topV.tE, topV.tS, topV.tW], pal.accent, '#fff', 0.9);
+    drawOrientedBox(b.x - 0.5, b.x + 0.5, b.y - 0.5, b.y + 0.5, baseZ, b.z + b.h, pal);
+    const crown = getOrientedQuad(b.x - 0.5, b.x + 0.5, b.y - 0.5, b.y + 0.5, b.z + b.h, 0.12);
+    poly(ctx, crown, pal.accent, '#fff', 0.9);
 
-    // Golden horizontal totem bands & iconic geometric eye on right face
-    const eyeC = projectRaw(b.x + 0.505, b.y, b.z + 0.52, cx, cy, S);
-    ctx.save();
-    ctx.fillStyle = pal.darkAccent;
-    ctx.beginPath();
-    ctx.ellipse(eyeC.sx, eyeC.sy, S * 0.16, S * 0.10, -0.45, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = pal.accent;
-    ctx.beginPath();
-    ctx.arc(eyeC.sx, eyeC.sy, S * 0.055, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    // Draw totem eye cleanly on visible front-facing faces!
+    const yaw = state.anim.camYaw;
+    for (const [nx, ny] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (!isFaceVisible(nx, ny, yaw)) continue;
+      const eyeC = projectWorld(b.x + nx * 0.505, b.y + ny * 0.505, b.z + 0.52);
+      ctx.save();
+      ctx.fillStyle = pal.darkAccent;
+      ctx.beginPath();
+      ctx.ellipse(eyeC.sx, eyeC.sy, S * 0.15, S * 0.095, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.arc(eyeC.sx, eyeC.sy, S * 0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
-  function drawArchFront(b, pal, cx, cy, S) {
-    // Monumental portal frame straddling the tile so protagonist walks cleanly inside
-    const p = (dx, dy, dz) => projectRaw(b.x + dx, b.y + dy, b.z + b.h + dz, cx, cy, S);
-    const p1 = p(0.42, 0.42, 0);
-    const p2 = p(0.42, 0.42, 1.38);
-    const pTop = p(0, 0.42, 1.82);
-    const pL = p(-0.42, 0.42, 1.38);
-    const pL0 = p(-0.42, 0.42, 0);
+  function drawArchFront(b, pal, S) {
+    const p = (dx, dy, dz) => projectWorld(b.x + dx, b.y + dy, b.z + b.h + dz);
+    const yaw = state.anim.camYaw;
+    // Span arch perpendicular to camera viewing ray for crisp portal framing at every angle!
+    const rx = Math.cos(yaw), ry = Math.sin(yaw);
+    const ux = 0.42 * (rx + ry) * 0.707;
+    const uy = 0.42 * (ry - rx) * 0.707;
+    const p1 = p(ux, uy, 0);
+    const p2 = p(ux, uy, 1.38);
+    const pTop = p(0, 0, 1.82);
+    const pL = p(-ux, -uy, 1.38);
+    const pL0 = p(-ux, -uy, 0);
 
-    // Arch front face rim
     ctx.save();
     ctx.strokeStyle = pal.left;
-    ctx.lineWidth = Math.max(4, S * 0.16);
+    ctx.lineWidth = Math.max(4, S * 0.15);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -1950,9 +2178,10 @@
     ctx.restore();
   }
 
-  function drawCrankControl(cr, angleDeg, pal, cx, cy, S, t, dz) {
-    const p = projectRaw(cr.pivot.x, cr.pivot.y, cr.pivot.z + dz - 0.55, cx, cy, S);
-    const R = S * 0.56;
+  function drawCrankControl(cr, angleDeg, pal, S, t, dz) {
+    const p = projectWorld(cr.pivot.x, cr.pivot.y, cr.pivot.z + dz - 0.55);
+    const R = S * 0.54;
+    const camDeg = state.anim.camYaw * 180 / Math.PI;
 
     // Subtle pulsing guide ring + orientation notches
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
@@ -1968,7 +2197,7 @@
 
     const angList = cr.stateAngles || [0, -90];
     for (const aDeg of angList) {
-      const aRad = aDeg * Math.PI / 180;
+      const aRad = (aDeg + camDeg) * Math.PI / 180;
       ctx.beginPath();
       ctx.arc(Math.cos(aRad) * (R + S * 0.24), Math.sin(aRad) * (R + S * 0.24), S * 0.05, 0, Math.PI * 2);
       ctx.fillStyle = Math.abs(aDeg - angleDeg) < 8 ? pal.accent : 'rgba(255,255,255,0.45)';
@@ -1991,8 +2220,8 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // 4 Radial golden pegs rotating with angleDeg
-    const rad = angleDeg * Math.PI / 180;
+    // 4 Radial golden pegs rotating with angleDeg + camDeg
+    const rad = (angleDeg + camDeg) * Math.PI / 180;
     for (let i = 0; i < 4; i++) {
       const a = rad + i * Math.PI / 2;
       const hx = Math.cos(a) * R * 1.05;
@@ -2023,13 +2252,13 @@
     return { sx: p.sx, sy: p.sy, r: R * 1.45 };
   }
 
-  function drawSliderRail(sl, curStep, pal, cx, cy, S, t) {
+  function drawSliderRail(sl, curStep, pal, S, t) {
     const ox0 = sl.axis === 'x' ? sl.minStep : 0;
     const oy0 = sl.axis === 'y' ? sl.minStep : 0;
     const ox1 = sl.axis === 'x' ? sl.maxStep : 0;
     const oy1 = sl.axis === 'y' ? sl.maxStep : 0;
-    const p0 = projectRaw(sl.baseX + ox0, sl.baseY + oy0, sl.baseZ - 1.3, cx, cy, S);
-    const p1 = projectRaw(sl.baseX + ox1, sl.baseY + oy1, sl.baseZ - 1.3, cx, cy, S);
+    const p0 = projectWorld(sl.baseX + ox0, sl.baseY + oy0, sl.baseZ - 1.3);
+    const p1 = projectWorld(sl.baseX + ox1, sl.baseY + oy1, sl.baseZ - 1.3);
 
     ctx.save();
     ctx.beginPath();
@@ -2045,7 +2274,7 @@
     for (let s = sl.minStep; s <= sl.maxStep; s++) {
       const dx = sl.axis === 'x' ? s : 0;
       const dy = sl.axis === 'y' ? s : 0;
-      const ps = projectRaw(sl.baseX + dx, sl.baseY + dy, sl.baseZ - 1.3, cx, cy, S);
+      const ps = projectWorld(sl.baseX + dx, sl.baseY + dy, sl.baseZ - 1.3);
       ctx.beginPath();
       ctx.arc(ps.sx, ps.sy, S * 0.08, 0, Math.PI * 2);
       ctx.fillStyle = Math.abs(s - curStep) < 0.1 ? pal.accent : 'rgba(255,255,255,0.5)';
@@ -2055,7 +2284,7 @@
     // Grab ring below totem
     const gx = sl.axis === 'x' ? curStep : 0;
     const gy = sl.axis === 'y' ? curStep : 0;
-    const pg = projectRaw(sl.baseX + gx, sl.baseY + gy, sl.baseZ - 1.3, cx, cy, S);
+    const pg = projectWorld(sl.baseX + gx, sl.baseY + gy, sl.baseZ - 1.3);
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
     ctx.beginPath();
     ctx.arc(pg.sx, pg.sy, S * (0.28 + 0.04 * pulse), 0, Math.PI * 2);
@@ -2100,7 +2329,7 @@
       AudioEngine.switchOn();
       showToast('金色机关已共鸣，隐匿结构正在升起', 2600);
       const p = worldNow.walkPos(curBlock);
-      const scr = projectRaw(p.x, p.y, p.z, state.cam.cx, state.cam.cy, state.cam.S);
+      const scr = projectWorld(p.x, p.y, p.z);
       state.ripples.push({ sx: scr.sx, sy: scr.sy, t: 0, color: '#ffe38e' });
     }
     // Check goal altar
@@ -2110,7 +2339,7 @@
       AudioEngine.victory();
       const world = buildWorld(ch, state.anim, state.logical);
       const p = world.walkPos(world.byId.get(curId));
-      const scr = projectRaw(p.x, p.y, p.z + 0.8, state.cam.cx, state.cam.cy, state.cam.S);
+      const scr = projectWorld(p.x, p.y, p.z + 0.8);
       for (let i = 0; i < 28; i++) {
         const ang = (i / 28) * Math.PI * 2;
         const spd = 25 + Math.random() * 85;
@@ -2126,15 +2355,9 @@
         });
       }
       setTimeout(() => {
-        if (state.chapterIdx === CHAPTERS.length - 1) {
-          clearTitle.textContent = '穹谷终章 · 圆满归位';
-          clearSub.textContent = '五重几何幻境已尽数点亮，感谢这段安静的建筑漫游。';
-          btnNextChapter.textContent = '重新漫游序章';
-        } else {
-          clearTitle.textContent = `${ch.name} · 圣坛鸣响`;
-          clearSub.textContent = '光线在不可能的转折处重新交汇。';
-          btnNextChapter.textContent = '前往下一重境';
-        }
+        clearTitle.textContent = `${ch.name} · 通关达成`;
+        clearSub.textContent = `本局共行进 ${state.stats.steps} 步 · 切换视角 ${state.stats.rotations} 次`;
+        btnNextChapter.textContent = '再来一关 · 随机抽取';
         clearModal.classList.add('open');
       }, 950);
     }
@@ -2196,13 +2419,11 @@
     for (const hs of controlHitboxes.sliders) {
       if (screenDist(pos.x, pos.y, hs.sx, hs.sy) <= hs.r) {
         const slDef = ch.sliders.find(s => s.id === hs.id);
-        const world = buildWorld(ch, state.anim, state.logical);
-        const p0 = projectRaw(slDef.baseX, slDef.baseY, slDef.baseZ, state.cam.cx, state.cam.cy, state.cam.S);
-        const p1 = projectRaw(
+        const p0 = projectWorld(slDef.baseX, slDef.baseY, slDef.baseZ);
+        const p1 = projectWorld(
           slDef.baseX + (slDef.axis === 'x' ? 1 : 0),
           slDef.baseY + (slDef.axis === 'y' ? 1 : 0),
-          slDef.baseZ,
-          state.cam.cx, state.cam.cy, state.cam.S
+          slDef.baseZ
         );
         const vx = p1.sx - p0.sx;
         const vy = p1.sy - p0.sy;
@@ -2221,15 +2442,31 @@
       }
     }
 
-    // 3. Otherwise wait for tap on pointerUp to walk
-    state.drag = { kind: 'tap', startX: pos.x, startY: pos.y, moved: false };
+    // 3. Tap to walk OR horizontal swipe to 360-degree orbit camera!
+    state.drag = {
+      kind: 'tapOrOrbit',
+      startX: pos.x,
+      startY: pos.y,
+      startYaw: state.anim.camYaw,
+      moved: false
+    };
   }
 
   function onPointerMove(e) {
     if (!state.drag || state.mode !== 'playing') return;
     const pos = getPointerPos(e);
-    if (screenDist(pos.x, pos.y, state.drag.startX, state.drag.startY) > 6) {
+    if (screenDist(pos.x, pos.y, state.drag.startX, state.drag.startY) > 10) {
       state.drag.moved = true;
+      if (state.drag.kind === 'tapOrOrbit' && !state.walkSeg) {
+        state.drag.kind = 'orbit';
+      }
+    }
+
+    if (state.drag.kind === 'orbit') {
+      const dx = pos.x - state.drag.startX;
+      state.anim.camYaw = state.drag.startYaw + (dx / Math.max(280, viewW)) * Math.PI * 1.45;
+      state.anim.camTargetYaw = state.anim.camYaw;
+      return;
     }
 
     if (state.drag.kind === 'crank' && state.drag.moved) {
@@ -2312,7 +2549,20 @@
       return;
     }
 
-    if (d.kind === 'tap' && !d.moved) {
+    if (d.kind === 'orbit') {
+      const snappedIdx = Math.round(state.anim.camYaw / (Math.PI / 2));
+      state.anim.camTargetYaw = snappedIdx * (Math.PI / 2);
+      const nextCam = ((snappedIdx % 4) + 4) % 4;
+      if (nextCam !== state.logical.cam) {
+        state.stats.rotations += 1;
+        AudioEngine.rotate();
+      }
+      state.logical.cam = nextCam;
+      updateOrbitDots();
+      return;
+    }
+
+    if ((d.kind === 'tapOrOrbit' || d.kind === 'tap') && !d.moved) {
       // Find closest walkable tile top diamond center under tap
       let bestTile = null, bestDist = Infinity;
       const maxR = state.cam.S * 0.72;
@@ -2334,9 +2584,8 @@
         state.walkQueue = path;
         state.ripples.push({ sx: bestTile.sx, sy: bestTile.sy, t: 0, color: '#ffffff' });
       } else if (bestTile.id !== startNode) {
-        // Feedback ripple even if unreachable
         state.ripples.push({ sx: bestTile.sx, sy: bestTile.sy, t: 0, color: 'rgba(255,190,170,0.8)' });
-        showToast('此处尚未连通，试着转动或拖动机关', 1800);
+        showToast('此处尚未连通，试着旋转视角或调整机关', 2000);
       }
     }
   }
@@ -2361,8 +2610,12 @@
       if (cl.x > 1.2) cl.x = -0.25;
     }
 
-    // Smoothly animate cranks, sliders, elevators when not actively dragging
+    // Smoothly animate camera yaw, cranks, sliders, elevators
     const smoothSpeed = 8.5;
+    if (!state.drag || state.drag.kind !== 'orbit') {
+      const diff = state.anim.camTargetYaw - state.anim.camYaw;
+      state.anim.camYaw = Math.abs(diff) < 0.004 ? state.anim.camTargetYaw : state.anim.camYaw + diff * Math.min(1, dt * 10);
+    }
     for (const cr of ch.cranks) {
       if (!state.drag || state.drag.id !== cr.id) {
         const cur = state.anim.crankAngles[cr.id];
@@ -2392,14 +2645,14 @@
     }
 
     // Check newly activated Escher optical links -> emit golden seam glow!
-    const world = buildWorld(ch, state.anim);
+    const world = buildWorld(ch, state.anim, state.logical);
     const nowOptSet = new Set(world.activeOpticals.map(o => o.id));
     for (const opt of world.activeOpticals) {
       if (!state.wasOpticalActive.has(opt.id)) {
         const pf = world.walkPos(opt.fromB);
         const pt = world.walkPos(opt.toB);
-        const s1 = projectRaw(pf.x, pf.y, pf.z, state.cam.cx, state.cam.cy, state.cam.S);
-        const s2 = projectRaw(pt.x, pt.y, pt.z, state.cam.cx, state.cam.cy, state.cam.S);
+        const s1 = projectWorld(pf.x, pf.y, pf.z);
+        const s2 = projectWorld(pt.x, pt.y, pt.z);
         state.seamGlows.push({ sx: (s1.sx + s2.sx) * 0.5, sy: (s1.sy + s2.sy) * 0.5, t: 0 });
         if (state.mode === 'playing') {
           AudioEngine.opticalAlign();
@@ -2422,6 +2675,7 @@
           dur: next.portal ? 0.62 : (next.optical ? 0.38 : 0.28),
           stepIdx: Math.floor(Math.random() * 5)
         };
+        state.stats.steps += 1;
         if (next.portal) AudioEngine.opticalAlign();
         else AudioEngine.step(state.walkSeg.stepIdx);
       }
@@ -2522,7 +2776,7 @@
     const world = buildWorld(ch, state.anim);
     controlHitboxes = { cranks: [], sliders: [], walkables: [] };
 
-    // Compute protagonist position & depth
+    // Compute protagonist position & depth (camera-aware!)
     let charSX = 0, charSY = 0, charDepth = 0, walkPhase = 0, facingX = 1, charAlpha = 1;
     const standingBlock = world.byId.get(state.playerTileId);
     if (standingBlock) {
@@ -2531,63 +2785,55 @@
         const bB = world.byId.get(state.walkSeg.toId);
         const pA = world.walkPos(bA);
         const pB = world.walkPos(bB);
-        const sA = projectRaw(pA.x, pA.y, pA.z, cx, cy, S);
-        const sB = projectRaw(pB.x, pB.y, pB.z, cx, cy, S);
+        const sA = projectWorld(pA.x, pA.y, pA.z);
+        const sB = projectWorld(pB.x, pB.y, pB.z);
         const u = Math.min(1, state.walkSeg.t);
+        const dA = worldDepth(bA.x, bA.y, bA.z, bA.type === 'stair' ? 0.45 : 0);
+        const dB = worldDepth(bB.x, bB.y, bB.z, bB.type === 'stair' ? 0.45 : 0);
         if (state.walkSeg.portal) {
-          // Smooth doorway dissolve & re-emergence
           if (u < 0.5) {
             const q = u / 0.5;
             charSX = sA.sx;
             charSY = sA.sy - q * S * 0.12;
             charAlpha = 1 - q;
-            charDepth = bA.x + bA.y + bA.z + 1.4;
+            charDepth = dA + 1.4;
           } else {
             const q = (u - 0.5) / 0.5;
             charSX = sB.sx;
             charSY = sB.sy - (1 - q) * S * 0.12;
             charAlpha = q;
-            charDepth = bB.x + bB.y + bB.z + 1.4;
+            charDepth = dB + 1.4;
           }
           walkPhase = u * 1.5;
         } else {
-          // CRITICAL ESCHER & STAIR FIX: linear screen interpolation + safe stair depth!
           charSX = lerp(sA.sx, sB.sx, u);
-          // Add subtle stair-step cadence when walking on/off stair tiles
           const isStair = bA.type === 'stair' || bB.type === 'stair';
           const stepLift = isStair ? Math.sin(u * Math.PI * 2) * S * 0.05 : 0;
           charSY = lerp(sA.sy, sB.sy, u) - Math.abs(stepLift);
           facingX = sB.sx >= sA.sx ? 1 : -1;
           walkPhase = u * 2;
-          const dA = bA.x + bA.y + bA.z + (bA.type === 'stair' ? 0.45 : 0);
-          const dB = bB.x + bB.y + bB.z + (bB.type === 'stair' ? 0.45 : 0);
-          if (state.walkSeg.optical || isStair) {
-            charDepth = Math.max(dA, dB) + 1.4;
-          } else {
-            charDepth = lerp(dA, dB, u) + 1.4;
-          }
+          charDepth = (state.walkSeg.optical || isStair) ? Math.max(dA, dB) + 1.4 : lerp(dA, dB, u) + 1.4;
         }
       } else {
         const p = world.walkPos(standingBlock);
-        const s = projectRaw(p.x, p.y, p.z, cx, cy, S);
+        const s = projectWorld(p.x, p.y, p.z);
         charSX = s.sx;
         charSY = s.sy;
-        charDepth = standingBlock.x + standingBlock.y + standingBlock.z + (standingBlock.type === 'stair' ? 0.45 : 0) + 1.4;
+        charDepth = worldDepth(standingBlock.x, standingBlock.y, standingBlock.z, standingBlock.type === 'stair' ? 0.45 : 0) + 1.4;
       }
     }
 
-    // Painter's render queue
+    // Painter's render queue (camera-aware!)
     const items = [];
     for (const b of world.blocks) {
-      const baseDepth = b.x + b.y + b.z + (b.type === 'stair' ? 0.45 : 0);
+      const baseDepth = worldDepth(b.x, b.y, b.z, b.type === 'stair' ? 0.45 : 0);
       items.push({ kind: 'block', b, depth: baseDepth });
       if (b.arch) {
-        // Front portal arch pillar renders slightly in front of protagonist on same tile!
         items.push({ kind: 'archFront', b, depth: baseDepth + 1.48 });
       }
       if (b.walkable) {
         const wp = world.walkPos(b);
-        const sp = projectRaw(wp.x, wp.y, wp.z, cx, cy, S);
+        const sp = projectWorld(wp.x, wp.y, wp.z);
         controlHitboxes.walkables.push({ id: b.id, sx: sp.sx, sy: sp.sy });
       }
     }
@@ -2600,7 +2846,7 @@
     // Subtle water reflections for pillars/totems below horizon
     for (const b of world.blocks) {
       if (b.type === 'pillar' || b.type === 'totem') {
-        const base = projectRaw(b.x, b.y, b.z - (b.type === 'totem' ? (b.shaft || 2.6) - b.h : 0), cx, cy, S);
+        const base = projectWorld(b.x, b.y, b.z - (b.type === 'totem' ? (b.shaft || 2.6) - b.h : 0));
         if (base.sy > horizonY - S * 0.5) {
           ctx.save();
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
@@ -2619,28 +2865,28 @@
       if (it.kind === 'char') {
         drawProtagonist(charSX, charSY, S, walkPhase, facingX, t, charAlpha);
       } else if (it.kind === 'archFront') {
-        drawArchFront(it.b, pal, cx, cy, S);
+        drawArchFront(it.b, pal, S);
       } else {
         const b = it.b;
-        if (b.type === 'spire') drawSpire(b, pal, cx, cy, S);
-        else if (b.type === 'pendant') drawPendant(b, pal, cx, cy, S);
-        else if (b.type === 'stair') drawStair(b, pal, cx, cy, S);
-        else if (b.type === 'portal') drawPortal(b, pal, cx, cy, S, t);
-        else if (b.type === 'switch') drawSwitch(b, pal, cx, cy, S, !!state.logical.switches[b.switchId], t);
-        else if (b.type === 'altar') drawAltar(b, pal, cx, cy, S, t);
-        else if (b.type === 'totem') drawTotem(b, pal, cx, cy, S, t);
-        else drawBox(b, pal, cx, cy, S);
+        if (b.type === 'spire') drawSpire(b, pal, S);
+        else if (b.type === 'pendant') drawPendant(b, pal);
+        else if (b.type === 'stair') drawStair(b, pal);
+        else if (b.type === 'portal') drawPortal(b, pal, S, t);
+        else if (b.type === 'switch') drawSwitch(b, pal, S, !!state.logical.switches[b.switchId], t);
+        else if (b.type === 'altar') drawAltar(b, pal, S, t);
+        else if (b.type === 'totem') drawTotem(b, pal, S, t);
+        else drawBox(b, pal);
       }
     }
 
     // 6. Interactive Slider Rails & Crank Wheels (drawn crisply in foreground)
     for (const sl of ch.sliders) {
-      const hb = drawSliderRail(sl, state.anim.sliderSteps[sl.id], pal, cx, cy, S, t);
+      const hb = drawSliderRail(sl, state.anim.sliderSteps[sl.id], pal, S, t);
       controlHitboxes.sliders.push({ id: sl.id, ...hb });
     }
     for (const cr of ch.cranks) {
       const dz = cr.dzElevator ? state.anim.crankElevDz[cr.id] : 0;
-      const hb = drawCrankControl(cr, state.anim.crankAngles[cr.id], pal, cx, cy, S, t, dz);
+      const hb = drawCrankControl(cr, state.anim.crankAngles[cr.id], pal, S, t, dz);
       controlHitboxes.cranks.push({ id: cr.id, ...hb });
     }
 
@@ -2705,6 +2951,7 @@
   const params = new URLSearchParams(window.location.search);
   const pv = params.get('preview');
   const solved = params.get('solved') === '1';
+  const pvCam = params.get('cam') !== null ? parseInt(params.get('cam'), 10) : null;
 
   if (pv && pv !== 'title') {
     const idx = Math.max(0, Math.min(CHAPTERS.length - 1, parseInt(pv, 10) - 1));
@@ -2714,9 +2961,9 @@
     titleOverlay.classList.remove('active');
     hud.classList.remove('hidden');
     state.mode = 'playing';
-    loadChapter(idx, solved);
+    loadChapter(idx, solved, pvCam);
   } else {
-    loadChapter(1, true); // Beautiful Chapter II Escher monument gently breathing behind Title Screen!
+    loadChapter(1, true, 0); // Beautiful Chapter II Escher monument gently breathing behind Title Screen!
     titleOverlay.classList.add('active');
     hud.classList.add('hidden');
     state.mode = 'title';

@@ -15,7 +15,7 @@ const mockCtx = new Proxy({}, {
 });
 const makeEl = () => ({
   style: {},
-  classList: { add: noop, remove: noop },
+  classList: { add: noop, remove: noop, toggle: noop },
   addEventListener: noop,
   appendChild: noop,
   getContext: () => mockCtx,
@@ -27,9 +27,11 @@ const makeEl = () => ({
 const sandbox = {
   console, Math, Array, Object, Set, Map, JSON, Promise, Number, String, Boolean,
   URLSearchParams: class { get() { return null; } },
+  sessionStorage: { getItem: () => null, setItem: noop },
   document: {
     createElement: () => makeEl(),
-    getElementById: () => makeEl()
+    getElementById: () => makeEl(),
+    querySelectorAll: () => [makeEl(), makeEl(), makeEl(), makeEl()]
   },
   window: {
     innerWidth: 520,
@@ -50,11 +52,11 @@ const { CHAPTERS, buildWorld, findPath, projectRaw } = sandbox.window.__GAME_DEB
 
 function buildAnimState(ch, logical) {
   const anim = {
+    camYaw: (logical.cam || 0) * Math.PI / 2,
     crankAngles: {},
     sliderSteps: {},
     elevDz: {},
-    crankElevDz: {},
-    logical
+    crankElevDz: {}
   };
   for (const cr of ch.cranks) {
     const angs = cr.stateAngles || [0, -90];
@@ -73,7 +75,7 @@ function buildAnimState(ch, logical) {
 }
 
 function solveChapter(ch) {
-  const initLogical = { cranks: {}, sliders: {}, switches: {}, elevs: {} };
+  const initLogical = { cam: ch.initialCam || 0, cranks: {}, sliders: {}, switches: {}, elevs: {} };
   for (const cr of ch.cranks) initLogical.cranks[cr.id] = cr.initialState;
   for (const sl of ch.sliders) initLogical.sliders[sl.id] = sl.initialStep;
   for (const b of ch.staticBlocks) if (b.switchId) initLogical.switches[b.switchId] = false;
@@ -97,7 +99,7 @@ function solveChapter(ch) {
     const anim = buildAnimState(ch, cur.logical);
     const world = buildWorld(ch, anim, cur.logical);
 
-    // 1. Walk to meaningful tiles (goal, switches, portals, crank pivots, sliders, ledges)
+    // 1. Walk to meaningful destinations
     for (const [targetId] of world.adj.entries()) {
       if (targetId === cur.tile) continue;
       const b = world.byId.get(targetId);
@@ -107,7 +109,7 @@ function solveChapter(ch) {
         (b && b.type === 'portal') ||
         ch.cranks.some(c => c.pivotId === targetId) ||
         ch.sliders.some(s => s.blocks.some(sb => sb.id === targetId)) ||
-        targetId === 'c5_court';
+        targetId === 'c5_court' || targetId === 'c1_e1_mid';
       if (!isInteresting) continue;
 
       const p = findPath(world.adj, cur.tile, targetId);
@@ -122,14 +124,27 @@ function solveChapter(ch) {
           visited.add(k);
           const tags = [];
           if (p.some(step => step.portal)) tags.push('PORTAL');
-          if (p.some(step => step.optical)) tags.push('ESCHER OPTICAL BRIDGE');
+          if (p.some(step => step.optical)) tags.push(`ESCHER_CAM${cur.logical.cam}`);
           const suffix = tags.length ? ` [${tags.join(' + ')}]` : '';
           queue.push({ state: ns, actions: actions.concat(`Walk -> ${targetId}${suffix}`) });
         }
       }
     }
 
-    // 2. Cycle cranks
+    // 2. Rotate camera viewpoint (0..3)
+    for (let nextCam = 0; nextCam < 4; nextCam++) {
+      if (nextCam === cur.logical.cam) continue;
+      const nextL = JSON.parse(JSON.stringify(cur.logical));
+      nextL.cam = nextCam;
+      const ns = { tile: cur.tile, logical: nextL };
+      const k = key(ns);
+      if (!visited.has(k)) {
+        visited.add(k);
+        queue.push({ state: ns, actions: actions.concat(`RotateCam -> ${nextCam * 90}°`) });
+      }
+    }
+
+    // 3. Cycle cranks
     for (const cr of ch.cranks) {
       if (cr.arms.some(a => a.id === cur.tile)) continue;
       const numStates = (cr.stateAngles || [0, -90]).length;
@@ -146,7 +161,7 @@ function solveChapter(ch) {
       }
     }
 
-    // 3. Slide sliders
+    // 4. Slide sliders
     for (const sl of ch.sliders) {
       for (let stp = sl.minStep; stp <= sl.maxStep; stp++) {
         if (stp === cur.logical.sliders[sl.id]) continue;
@@ -167,20 +182,25 @@ function solveChapter(ch) {
 let allOk = true;
 for (const ch of CHAPTERS) {
   const res = solveChapter(ch);
-  console.log(`\n=== ${ch.roman}: ${ch.name} (${ch.en}) ===`);
+  console.log(`\n=== ${ch.roman}: ${ch.name} (${ch.en}) [start cam=${(ch.initialCam||0)*90}°] ===`);
   console.log(`Solvable: ${res.solvable} (min macro-actions: ${res.steps})`);
   if (!res.solvable) {
     allOk = false;
     console.error('FAILED TO SOLVE!');
     continue;
   }
+  const usedRotate = res.actions.some(a => a.startsWith('RotateCam'));
+  console.log(`Requires camera rotation: ${usedRotate}`);
+  if (!usedRotate) {
+    allOk = false;
+    console.error('SOLVED WITHOUT CAMERA ROTATION!');
+  }
   res.actions.forEach((a, i) => console.log(`  ${i + 1}. ${a}`));
 
-  // Verify every optical link mathematically (+x Escher shift: Δsx = +COS30*S, Δsy = +0.5*S)
+  // Verify every optical link at its exact requiredCam yaw!
   for (const ol of ch.opticalLinks) {
-    // Construct a logical state satisfying ol.condition
     let probeL = JSON.parse(JSON.stringify(res.finalLogical));
-    // Search crank/slider values so ol.condition(probeL) is true
+    probeL.cam = ol.requiredCam;
     if (!ol.condition(probeL)) {
       for (const cr of ch.cranks) {
         const len = (cr.stateAngles || [0, -90]).length;
@@ -194,13 +214,14 @@ for (const ch of CHAPTERS) {
     const w = buildWorld(ch, buildAnimState(ch, probeL), probeL);
     const a = w.byId.get(ol.fromId);
     const b = w.byId.get(ol.toId);
-    const pA = projectRaw(a.x, a.y, a.z, 0, 0, 40);
-    const pB = projectRaw(b.x, b.y, b.z, 0, 0, 40);
+    const yaw = ol.requiredCam * Math.PI / 2;
+    const pA = projectRaw(a.x, a.y, a.z, 0, 0, 40, yaw, 0, 0);
+    const pB = projectRaw(b.x, b.y, b.z, 0, 0, 40, yaw, 0, 0);
     const dxScreen = pB.sx - pA.sx;
     const dyScreen = pB.sy - pA.sy;
     const expDx = 40 * Math.sqrt(3) / 2;
     const err = Math.hypot(dxScreen - expDx, Math.abs(dyScreen) - 20);
-    console.log(`  Optical link ${ol.id}: a=(${a.x.toFixed(1)},${a.y.toFixed(1)},${a.z}) b=(${b.x},${b.y},${b.z}) alignmentErr=${err.toExponential(2)}px`);
+    console.log(`  Optical link ${ol.id} (cam=${ol.requiredCam*90}°): alignmentErr=${err.toExponential(2)}px`);
     if (err > 1e-4) {
       allOk = false;
       console.error(`  OPTICAL MISALIGNMENT! err=${err}`);
@@ -209,4 +230,4 @@ for (const ch of CHAPTERS) {
 }
 
 if (!allOk) process.exit(1);
-console.log('\nALL 5 REDESIGNED CHAPTERS VERIFIED SOLVABLE & MATHEMATICALLY ALIGNED!');
+console.log('\nALL 5 VIEWPOINT-PUZZLE CHAPTERS VERIFIED SOLVABLE & MATHEMATICALLY ALIGNED!');
