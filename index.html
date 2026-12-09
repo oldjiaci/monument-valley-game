@@ -533,19 +533,19 @@
   }
 
   // =========================================================================
-  // 3. CHAPTER DEFINITIONS (5 Provably Solvable Escher Monuments)
+  // 3. CHAPTER DEFINITIONS (5 Provably Solvable Deep Escher Monuments)
   // =========================================================================
   const CHAPTERS = [
     // -----------------------------------------------------------------------
-    // CHAPTER I: THE SILENT GATE (Introduces walk + crank bridge + switch)
+    // CHAPTER I: THE SILENT GATE (3-way Crank + Twin Doorway + Double-Tier Temple)
     // -----------------------------------------------------------------------
     {
       id: 1,
       roman: 'CHAPTER I',
       name: '寂静之门',
       en: 'THE SILENT GATE',
-      hint: '先向近处转动石桥去踩下金色踏板，再转往右上方攀登圣坛。',
-      guide: '轻触石阶行走 · 点击或拖动下方转轮旋转石桥',
+      hint: '先向近处转桥踩下第一踏板，再转至上方穿过传送拱门激活第二踏板，最后转往右上方登阶。',
+      guide: '轻触石阶行走 · 转轮支持三向旋转，拱门连通彼岸',
       palette: {
         skyTop: '#df7d72',
         skyMid: '#f2b199',
@@ -555,6 +555,7 @@
         top: '#fbf5ee',
         left: '#e7bfb0',
         right: '#b97e75',
+        riser: '#c78a7f',
         accent: '#f0c97a',
         edge: 'rgba(255,255,255,0.34)',
         darkAccent: '#554959',
@@ -564,27 +565,33 @@
       startId: 'c1_start',
       goalId: 'c1_altar',
       staticBlocks: [
-        // Decorative spires & piers
         { id: 'c1_p0', x: 0, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c1_p1', x: 3, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c1_p2', x: 6, y: -2, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c1_dec_tower', x: 6, y: -3, z: -1, h: 3.2, type: 'tower', walkable: false, windowSide: 'left' },
-        { id: 'c1_dec_spire', x: 6, y: -3, z: 2.2, h: 1.5, type: 'spire', walkable: false },
+        { id: 'c1_p1', x: 2, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c1_p2', x: 2, y: -3, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c1_dec_t', x: 5, y: -5, z: 0, h: 3.6, type: 'tower', walkable: false, windowSide: 'left' },
+        { id: 'c1_dec_sp', x: 5, y: -5, z: 3.6, h: 1.4, type: 'spire', walkable: false },
+
         // Start & West walkway
         { id: 'c1_start', x: 0, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true },
         { id: 'c1_w1', x: 1, y: 0, z: 0, h: 1, type: 'block', walkable: true, deco: 'archRight' },
-        { id: 'c1_w2', x: 2, y: 0, z: 0, h: 1, type: 'block', walkable: true },
-        // Switch Island (South)
-        { id: 'c1_sw', x: 3, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+        // Switch 1 (South)
+        { id: 'c1_sw1', x: 2, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
+        // Doorway A (North) -> Balcony Doorway B + Switch 2
+        { id: 'c1_doorA', x: 2, y: -3, z: 0, h: 1, type: 'portal', portalTo: 'c1_doorB', portalFace: '-y', walkable: true },
+        { id: 'c1_pB', x: 8, y: 1, z: 1.1, h: 0.9, type: 'pendant', walkable: false },
+        { id: 'c1_pB2', x: 8, y: 2, z: 1.1, h: 0.9, type: 'pendant', walkable: false },
+        { id: 'c1_doorB', x: 8, y: 1, z: 2, h: 1, type: 'portal', portalTo: 'c1_doorA', portalFace: '-y', walkable: true },
+        { id: 'c1_sw2', x: 8, y: 2, z: 2, h: 1, type: 'switch', switchId: 'sw2', walkable: true }
       ],
       cranks: [
         {
           id: 'crank1',
-          pivot: { x: 3, y: 0, z: 0 },
+          pivot: { x: 2, y: 0, z: 0 },
           pivotWalkable: true,
           pivotId: 'c1_crank_pivot',
           initialState: 0,
-          states: [0, 1], // 0: +y (0 deg), 1: +x (-90 deg)
+          previewState: 1,
+          stateAngles: [0, -90, -180], // 0: +y (sw1), 1: +x (east stair), 2: -y (doorA)
           arms: [
             { id: 'c1_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true },
             { id: 'c1_arm2', dx: 0, dy: 2, dz: 0, type: 'block', walkable: true }
@@ -596,12 +603,21 @@
         {
           id: 'elev1',
           triggeredBy: 'sw1',
+          dzActive: 2,
+          blocks: [
+            { id: 'c1_e1_p', x: 5, y: 0, z: -4, h: 2, type: 'pillar', walkable: false },
+            { id: 'c1_e1_land', x: 5, y: 0, z: -2, h: 1, type: 'block', walkable: true },
+            { id: 'c1_e1_st', x: 5, y: -1, z: -2, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c1_e1_mid', x: 5, y: -2, z: -1, h: 1, type: 'block', walkable: true }
+          ]
+        },
+        {
+          id: 'elev2',
+          triggeredBy: 'sw2',
           dzActive: 1,
           blocks: [
-            { id: 'c1_e_p0', x: 6, y: 0, z: -3, h: 2, type: 'pillar', walkable: false },
-            { id: 'c1_e_land', x: 6, y: 0, z: -1, h: 1, type: 'block', walkable: true },
-            { id: 'c1_e_stair', x: 6, y: -1, z: -1, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c1_altar', x: 6, y: -2, z: 0, h: 1, type: 'altar', walkable: true }
+            { id: 'c1_e2_st', x: 5, y: -3, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c1_altar', x: 5, y: -4, z: 1, h: 1, type: 'altar', walkable: true }
           ]
         }
       ],
@@ -609,14 +625,14 @@
     },
 
     // -----------------------------------------------------------------------
-    // CHAPTER II: ILLUSION BRIDGE (True Escher (x+k, y+k, z+k) optical bridge!)
+    // CHAPTER II: TWIN ILLUSIONS (2 Distinct Escher Optical Bridges + Portal!)
     // -----------------------------------------------------------------------
     {
       id: 2,
       roman: 'CHAPTER II',
-      name: '错视之桥',
-      en: 'ILLUSION BRIDGE',
-      hint: '先踩踏板将悬空圣殿升起一级，再将悬臂转往右上，高低错位将在视线里拼接。',
+      name: '错视双桥',
+      en: 'TWIN ILLUSIONS',
+      hint: '踩下下方踏板后，先往右上方利用第一重错视登上浮岛踩下第二踏板，再经上方拱门借第二重错视登顶。',
       guide: '错视机制：不同深度的石阶在等轴视角下可首尾相连',
       palette: {
         skyTop: '#4e8a8d',
@@ -627,6 +643,7 @@
         top: '#fbfaf5',
         left: '#bddad5',
         right: '#7daaa8',
+        riser: '#8db8b5',
         accent: '#e7bd67',
         edge: 'rgba(255,255,255,0.38)',
         darkAccent: '#2f454b',
@@ -637,24 +654,32 @@
       goalId: 'c2_altar',
       staticBlocks: [
         { id: 'c2_p0', x: 0, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c2_p1', x: 2, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c2_dec1', x: 0, y: -1, z: 0, h: 2.8, type: 'tower', walkable: false, windowSide: 'right' },
-        { id: 'c2_dec1_sp', x: 0, y: -1, z: 2.8, h: 1.3, type: 'spire', walkable: false },
+        { id: 'c2_p1', x: 2, y: 4, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c2_p2', x: 2, y: -2, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c2_dec1', x: -1, y: 0, z: 0, h: 2.8, type: 'tower', walkable: false, windowSide: 'right' },
+        { id: 'c2_dec1_sp', x: -1, y: 0, z: 2.8, h: 1.3, type: 'spire', walkable: false },
 
         { id: 'c2_start', x: 0, y: 2, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c2_w1', x: 0, y: 1, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c2_w2', x: 0, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true },
-        { id: 'c2_w3', x: 1, y: 0, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c2_sw', x: 2, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+        { id: 'c2_w1', x: 0, y: 1, z: 0, h: 1, type: 'block', walkable: true, arch: true },
+        { id: 'c2_w2', x: 1, y: 1, z: 0, h: 1, type: 'block', walkable: true },
+        { id: 'c2_sw1', x: 2, y: 4, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
+        { id: 'c2_doorA', x: 2, y: -2, z: 0, h: 1, type: 'portal', portalTo: 'c2_doorB', portalFace: '-y', walkable: true },
+
+        // Upper West Sky Ledge -> leads to Optical Bridge #2 at (2,-3,2) (clears doorA arch!)
+        { id: 'c2_lp0', x: 0, y: -3, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
+        { id: 'c2_doorB', x: 0, y: -3, z: 2, h: 1, type: 'portal', portalTo: 'c2_doorA', portalFace: '-y', walkable: true },
+        { id: 'c2_ledge1', x: 1, y: -3, z: 2, h: 1, type: 'block', walkable: true },
+        { id: 'c2_ledge2', x: 2, y: -3, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true }
       ],
       cranks: [
         {
           id: 'crank1',
-          pivot: { x: 2, y: 0, z: 0 },
+          pivot: { x: 2, y: 1, z: 0 },
           pivotWalkable: true,
           pivotId: 'c2_crank_pivot',
           initialState: 0,
-          states: [0, 1], // 0: +y (switch), 1: +x (optical bridge)
+          previewState: 1,
+          stateAngles: [0, -90, -180], // 0: +y (sw1), 1: +x (opt1), 2: -y (doorA)
           arms: [
             { id: 'c2_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true },
             { id: 'c2_arm2', dx: 0, dy: 2, dz: 0, type: 'block', walkable: true }
@@ -666,39 +691,54 @@
         {
           id: 'elev1',
           triggeredBy: 'sw1',
-          dzActive: 1, // raises from z=1 to z=2, matching (5,0,0) + (2,2,2) = (7,2,2)
+          dzActive: 1, // (7,3,1 -> 2), matches (4,1,0) +x!
           blocks: [
-            { id: 'c2_plumb', x: 7, y: 2, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
-            { id: 'c2_opt_in', x: 7, y: 2, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true },
-            { id: 'c2_stair', x: 7, y: 1, z: 1, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c2_up1', x: 7, y: 0, z: 2, h: 1, type: 'block', walkable: true },
-            { id: 'c2_altar', x: 6, y: 0, z: 2, h: 1, type: 'altar', walkable: true },
-            { id: 'c2_back_spire', x: 6, y: -1, z: 2, h: 2.2, type: 'tower', walkable: false },
-            { id: 'c2_back_cap', x: 6, y: -1, z: 4.2, h: 1.1, type: 'spire', walkable: false }
+            { id: 'c2_plumbA', x: 7, y: 3, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
+            { id: 'c2_islA_in', x: 7, y: 3, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c2_islA_st', x: 7, y: 2, z: 1, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c2_sw2', x: 7, y: 1, z: 2, h: 1, type: 'switch', switchId: 'sw2', walkable: true }
+          ]
+        },
+        {
+          id: 'elev2',
+          triggeredBy: 'sw2',
+          dzActive: 2, // (5,-1,2 -> 4), matches (2,-3,2) +x!
+          blocks: [
+            { id: 'c2_plumbB', x: 5, y: -1, z: 1.2, h: 0.8, type: 'pendant', walkable: false },
+            { id: 'c2_optB_in', x: 5, y: -1, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c2_stB', x: 5, y: -2, z: 2, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c2_altar', x: 5, y: -3, z: 3, h: 1, type: 'altar', walkable: true },
+            { id: 'c2_back_t', x: 5, y: -4, z: 3, h: 2.2, type: 'tower', walkable: false },
+            { id: 'c2_back_sp', x: 5, y: -4, z: 5.2, h: 1.1, type: 'spire', walkable: false }
           ]
         }
       ],
       opticalLinks: [
         {
-          id: 'opt_c2',
+          id: 'opt_c2_1',
           fromId: 'c2_arm2',
-          toId: 'c2_opt_in',
-          // Exact Escher match when crank1 is at state 1 (+x -> (4,0,0)) and elev1 is raised (+1 -> (7,2,2))
+          toId: 'c2_islA_in',
           condition: (st) => st.cranks.crank1 === 1 && st.elevs.elev1 === 1
+        },
+        {
+          id: 'opt_c2_2',
+          fromId: 'c2_ledge2',
+          toId: 'c2_optB_in',
+          condition: (st) => st.elevs.elev2 === 1
         }
       ]
     },
 
     // -----------------------------------------------------------------------
-    // CHAPTER III: SLIDING TOTEM (Draggable stone totem + rising temple stairs)
+    // CHAPTER III: TWIN TOTEMS (Two Interlocking Sliding Totems + Sky Optical Dock)
     // -----------------------------------------------------------------------
     {
       id: 3,
       roman: 'CHAPTER III',
-      name: '潮汐方尖',
-      en: 'SLIDING TOTEM',
-      hint: '先搭方尖碑前往中央岛开启踏板，唤醒水下圣阶后，再乘方尖碑渡往右岸。',
-      guide: '沿着水面轨道拖动或轻触金色方尖碑 · 可载人渡水',
+      name: '潮汐双碑',
+      en: 'TWIN TOTEMS',
+      hint: '将两座方尖碑接驳过海，踩下全部两枚踏板后，把二号方尖碑滑移回中段即可拼合悬空天阶。',
+      guide: '双碑接驳：两条海面轨道上的方尖碑可以首尾相接渡人',
       palette: {
         skyTop: '#a65d68',
         skyMid: '#d99890',
@@ -708,6 +748,7 @@
         top: '#fcf4ea',
         left: '#e6b8a2',
         right: '#a96c69',
+        riser: '#ba7a73',
         accent: '#f2c166',
         edge: 'rgba(255,255,255,0.34)',
         darkAccent: '#483b49',
@@ -717,32 +758,42 @@
       startId: 'c3_start',
       goalId: 'c3_altar',
       staticBlocks: [
-        { id: 'c3_p0', x: 0, y: 1, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c3_p1', x: 3, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c3_p0', x: 0, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c3_p1', x: 2, y: 4, z: -2, h: 2, type: 'pillar', walkable: false },
         { id: 'c3_dec1', x: 2, y: -2, z: -1, h: 3.4, type: 'tower', walkable: false, windowSide: 'right' },
         { id: 'c3_dec1_sp', x: 2, y: -2, z: 2.4, h: 1.4, type: 'spire', walkable: false },
 
-        // West Start Pier
-        { id: 'c3_start', x: 0, y: 1, z: 0, h: 1, type: 'block', walkable: true, arch: true },
-        { id: 'c3_w1', x: 1, y: 1, z: 0, h: 1, type: 'block', walkable: true },
-        // Center Switch Island
-        { id: 'c3_mid1', x: 3, y: 1, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c3_sw', x: 3, y: 0, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+        { id: 'c3_start', x: 0, y: 3, z: 0, h: 1, type: 'block', walkable: true, arch: true },
+        { id: 'c3_sw1', x: 2, y: 4, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
       ],
       cranks: [],
       sliders: [
         {
-          id: 'totem1',
+          id: 'totemA',
           axis: 'x',
           baseX: 1,
-          baseY: 2,
+          baseY: 3,
           baseZ: 0,
-          minStep: 0, // x = 1
-          maxStep: 4, // x = 5
+          minStep: 0, // x=1
+          maxStep: 3, // x=4
           initialStep: 0,
           rideable: true,
           blocks: [
-            { id: 'c3_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.6, type: 'totem', walkable: true }
+            { id: 'c3_totemA_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.6, type: 'totem', walkable: true }
+          ]
+        },
+        {
+          id: 'totemB',
+          axis: 'y',
+          baseX: 4,
+          baseY: -1,
+          baseZ: 0,
+          minStep: 0, // y=-1
+          maxStep: 3, // y=2 (docks with totemA at (4,3,0))
+          initialStep: 1, // starts at y=0
+          rideable: true,
+          blocks: [
+            { id: 'c3_totemB_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.6, type: 'totem', walkable: true }
           ]
         }
       ],
@@ -750,31 +801,47 @@
         {
           id: 'elev1',
           triggeredBy: 'sw1',
-          dzActive: 2, // rises from z = -2 (submerged) up to z = 0
+          dzActive: 2, // rises East Stair Terrace from z=-2 to z=0
           blocks: [
-            { id: 'c3_e_p1', x: 5, y: 1, z: -4, h: 2, type: 'pillar', walkable: false },
-            { id: 'c3_e_land', x: 5, y: 1, z: -2, h: 1, type: 'block', walkable: true },
-            { id: 'c3_e_st1', x: 5, y: 0, z: -2, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c3_e_mid', x: 5, y: -1, z: -1, h: 1, type: 'block', walkable: true },
-            { id: 'c3_e_st2', x: 5, y: -2, z: -1, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c3_e_hi', x: 5, y: -3, z: 0, h: 1, type: 'block', walkable: true },
-            { id: 'c3_altar', x: 4, y: -3, z: 0, h: 1, type: 'altar', walkable: true }
+            { id: 'c3_e1_p', x: 5, y: 0, z: -4, h: 2, type: 'pillar', walkable: false },
+            { id: 'c3_e1_land', x: 5, y: 0, z: -2, h: 1, type: 'block', walkable: true },
+            { id: 'c3_e1_st', x: 5, y: -1, z: -2, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c3_sw2', x: 5, y: -2, z: -1, h: 1, type: 'switch', switchId: 'sw2', walkable: true }
+          ]
+        },
+        {
+          id: 'elev2',
+          triggeredBy: 'sw2',
+          dzActive: 2, // (7,3,0->2) matches totemB at step=2 (4,1,0) +x!
+          blocks: [
+            { id: 'c3_plumb', x: 7, y: 3, z: -0.9, h: 0.9, type: 'pendant', walkable: false },
+            { id: 'c3_opt_in', x: 7, y: 3, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c3_st2', x: 7, y: 2, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c3_hi', x: 7, y: 1, z: 1, h: 1, type: 'block', walkable: true },
+            { id: 'c3_altar', x: 6, y: 1, z: 1, h: 1, type: 'altar', walkable: true }
           ]
         }
       ],
-      opticalLinks: []
+      opticalLinks: [
+        {
+          id: 'opt_c3',
+          fromId: 'c3_totemB_top',
+          toId: 'c3_opt_in',
+          condition: (st) => st.sliders.totemB === 2 && st.elevs.elev2 === 1
+        }
+      ]
     },
 
     // -----------------------------------------------------------------------
-    // CHAPTER IV: MIRROR TOWER (Dual Cranks + Moonlit Escher Sky Bridge)
+    // CHAPTER IV: MIRROR LABYRINTH (Dual 3-Way Cranks + Moon Totem + Portal)
     // -----------------------------------------------------------------------
     {
       id: 4,
       roman: 'CHAPTER IV',
-      name: '镜塔回廊',
-      en: 'MIRROR TOWER',
-      hint: '先跨过第一座转桥激活月光踏板升起高塔，再旋转双桥拼合虚空之隙。',
-      guide: '星夜双转轮：依次调整两座机关桥的角度以拼合月光阶梯',
+      name: '镜塔迷宫',
+      en: 'MIRROR LABYRINTH',
+      hint: '先用左转轮升起水下右转轮，再乘月光方尖碑往近处穿过星门升起高塔，最后渡回右转轮登顶。',
+      guide: '星夜迷宫 · 结合双三向转轮、滑移石柱与月光星门',
       palette: {
         skyTop: '#242748',
         skyMid: '#484a77',
@@ -784,6 +851,7 @@
         top: '#f4f0fa',
         left: '#b8b2d6',
         right: '#746c99',
+        riser: '#857cad',
         accent: '#f7dc93',
         edge: 'rgba(255,255,255,0.34)',
         darkAccent: '#25233c',
@@ -796,14 +864,19 @@
       staticBlocks: [
         { id: 'c4_p0', x: 0, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
         { id: 'c4_p1', x: 1, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c4_p2', x: 3, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c4_dec_spire', x: 0, y: -1, z: 0, h: 3.1, type: 'tower', walkable: false },
-        { id: 'c4_dec_cap', x: 0, y: -1, z: 3.1, h: 1.3, type: 'spire', walkable: false },
+        { id: 'c4_p2', x: 3, y: 4, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c4_dec_t', x: -1, y: -2, z: 0, h: 3.1, type: 'tower', walkable: false },
+        { id: 'c4_dec_sp', x: -1, y: -2, z: 3.1, h: 1.3, type: 'spire', walkable: false },
 
         { id: 'c4_start', x: 0, y: 2, z: 0, h: 1, type: 'block', walkable: true, arch: true },
-        { id: 'c4_sw', x: 1, y: 0, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
-        { id: 'c4_mid', x: 3, y: 2, z: 0, h: 1, type: 'block', walkable: true, deco: 'archLeft' },
-        { id: 'c4_obs', x: 3, y: 0, z: 0, h: 1, type: 'block', walkable: true }
+        { id: 'c4_sw1', x: 1, y: 0, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
+        { id: 'c4_decoy', x: 1, y: 3, z: 0, h: 1, type: 'block', walkable: true },
+        { id: 'c4_doorA', x: 3, y: 4, z: 0, h: 1, type: 'portal', portalTo: 'c4_doorB', portalFace: '-y', walkable: true },
+
+        // Upper Moon Balcony
+        { id: 'c4_bp1', x: 1, y: -1, z: 1.1, h: 0.9, type: 'pendant', walkable: false },
+        { id: 'c4_doorB', x: 1, y: -1, z: 2, h: 1, type: 'portal', portalTo: 'c4_doorA', portalFace: '-y', walkable: true },
+        { id: 'c4_sw2', x: 2, y: -1, z: 2, h: 1, type: 'switch', switchId: 'sw2', walkable: true }
       ],
       cranks: [
         {
@@ -812,62 +885,77 @@
           pivotWalkable: true,
           pivotId: 'c4_pivA',
           initialState: 0,
-          states: [0, 3], // 0: +y? Let's define local arm (0,-1) -> state 0 is -y -> (1,1,0); state 3 (+90 deg CCW = +x): (0,-1) rotated +90: (-(-1), 0) = (1,0) -> (2,2,0)!
-          // Use explicit custom states angleDeg! Let states store degrees cleanly!
-          stateAngles: [0, 90],
+          previewState: 1,
+          stateAngles: [0, 90, 180], // 0: -y (sw1), 1: +x (totem at y=2), 2: +y (decoy)
           arms: [
             { id: 'c4_armA', dx: 0, dy: -1, dz: 0, type: 'block', walkable: true }
           ]
         },
         {
           id: 'crankB',
-          pivot: { x: 3, y: 1, z: 0 },
+          pivot: { x: 4, y: 1, z: -1 },
+          dzElevator: { triggeredBy: 'sw1', dzActive: 1 },
           pivotWalkable: true,
           pivotId: 'c4_pivB',
           initialState: 0,
-          stateAngles: [0, 90], // 0 deg: (0,-1)->(3,0,0)? Wait: (3,0,0) overlaps c4_obs if c4_obs is static! Remove static c4_obs and keep crankB decorative or swap!
+          previewState: 1,
+          stateAngles: [0, 90, 180], // 0: -y (4,0), 1: +x (5,1 -> opt), 2: +y (4,2)
           arms: [
             { id: 'c4_armB', dx: 0, dy: -1, dz: 0, type: 'block', walkable: true }
           ]
         }
       ],
-      elevators: [
+      sliders: [
         {
-          id: 'elev1',
-          triggeredBy: 'sw1',
-          dzActive: 2, // raises (7,3,0) up to (7,3,2), matching (5,1,0) + (2,2,2)
+          id: 'totem1',
+          axis: 'y',
+          baseX: 3,
+          baseY: 1,
+          baseZ: 0,
+          minStep: 0, // (3,1,0) -> crankB
+          maxStep: 2, // (3,3,0) -> doorA
+          initialStep: 1, // (3,2,0) -> crankA
+          rideable: true,
           blocks: [
-            { id: 'c4_plumb', x: 7, y: 3, z: -0.9, h: 0.9, type: 'pendant', walkable: false },
-            { id: 'c4_opt_in', x: 7, y: 3, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
-            { id: 'c4_st', x: 7, y: 2, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c4_up', x: 7, y: 1, z: 1, h: 1, type: 'block', walkable: true },
-            { id: 'c4_altar', x: 6, y: 1, z: 1, h: 1, type: 'altar', walkable: true }
+            { id: 'c4_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.6, type: 'totem', walkable: true }
           ]
         }
       ],
-      sliders: [],
+      elevators: [
+        {
+          id: 'elev2',
+          triggeredBy: 'sw2',
+          dzActive: 2, // (8,3,0->2) matches (5,1,0) +x!
+          blocks: [
+            { id: 'c4_plumb', x: 8, y: 3, z: -0.9, h: 0.9, type: 'pendant', walkable: false },
+            { id: 'c4_opt_in', x: 8, y: 3, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c4_st1', x: 8, y: 2, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c4_up', x: 8, y: 1, z: 1, h: 1, type: 'block', walkable: true },
+            { id: 'c4_st2', x: 7, y: 1, z: 1, h: 1, type: 'stair', dir: '-x', walkable: true },
+            { id: 'c4_altar', x: 6, y: 1, z: 2, h: 1, type: 'altar', walkable: true }
+          ]
+        }
+      ],
       opticalLinks: [
         {
           id: 'opt_c4',
           fromId: 'c4_armB',
           toId: 'c4_opt_in',
-          // Wait: check angle 90 for dx=0, dy=-1: x' = 0 - (-1)*1 = +1 -> (4, 1, 0)!
-          // Its +x neighbor is (5, 1, 0), + (2,2,2) = (7, 3, 2)!
-          condition: (st) => st.cranks.crankB === 1 && st.elevs.elev1 === 1
+          condition: (st) => st.switches.sw1 && st.cranks.crankB === 1 && st.elevs.elev2 === 1
         }
       ]
     },
 
     // -----------------------------------------------------------------------
-    // CHAPTER V: THE MONUMENT (Totem + Submerged Crank + 2 Switches + Sky Altar)
+    // CHAPTER V: THE GRAND MONUMENT (Totem + 3-Way Crank + Portal + 3 Switches + Double Escher)
     // -----------------------------------------------------------------------
     {
       id: 5,
       roman: 'CHAPTER V',
-      name: '层积圣殿',
+      name: '穹顶圣殿',
       en: 'THE MONUMENT',
-      hint: '先借方尖碑唤醒水下转桥，登桥左转踩下第二踏板，再旋转桥臂以错视登顶。',
-      guide: '终章 · 结合滑移方尖、旋转转桥与视错觉天梯',
+      hint: '借方尖碑唤醒中心转桥，往左踩下第二踏板后，先往右错视开启第三踏板，再往北入星门从高处错视加冕。',
+      guide: '终章 · 三枚机关、三向转桥、星门与双重错视天梯',
       palette: {
         skyTop: '#3e5e96',
         skyMid: '#9ab0d6',
@@ -877,6 +965,7 @@
         top: '#fffdf8',
         left: '#e7d5cc',
         right: '#a995a4',
+        riser: '#b6a2b2',
         accent: '#f1bd56',
         edge: 'rgba(255,255,255,0.42)',
         darkAccent: '#363b54',
@@ -890,13 +979,20 @@
         { id: 'c5_p1', x: 2, y: 4, z: -2, h: 2, type: 'pillar', walkable: false },
         { id: 'c5_p2', x: 3, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
         { id: 'c5_p3', x: 1, y: 1, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c5_dec', x: 0, y: -1, z: -1, h: 4.5, type: 'tower', walkable: false, windowSide: 'right' },
-        { id: 'c5_dec_sp', x: 0, y: -1, z: 3.5, h: 1.5, type: 'spire', walkable: false },
+        { id: 'c5_p4', x: 3, y: -1, z: -2, h: 2, type: 'pillar', walkable: false },
+        { id: 'c5_dec', x: -1, y: -1, z: -1, h: 4.2, type: 'tower', walkable: false, windowSide: 'right' },
+        { id: 'c5_dec_sp', x: -1, y: -1, z: 3.2, h: 1.4, type: 'spire', walkable: false },
 
         { id: 'c5_start', x: 0, y: 3, z: 0, h: 1, type: 'block', walkable: true, arch: true },
         { id: 'c5_sw1', x: 2, y: 4, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
         { id: 'c5_court', x: 3, y: 2, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c5_sw2', x: 1, y: 1, z: 0, h: 1, type: 'switch', switchId: 'sw2', walkable: true }
+        { id: 'c5_sw2', x: 1, y: 1, z: 0, h: 1, type: 'switch', switchId: 'sw2', walkable: true },
+        { id: 'c5_doorA', x: 3, y: -1, z: 0, h: 1, type: 'portal', portalTo: 'c5_doorB', portalFace: '-y', walkable: true },
+
+        // High Dawn Terrace -> open sky (1..2, -4, 1) -> Final Escher Sky Bridge (V-shape, zero overlap!)
+        { id: 'c5_dp0', x: 1, y: -4, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
+        { id: 'c5_doorB', x: 1, y: -4, z: 1, h: 1, type: 'portal', portalTo: 'c5_doorA', portalFace: '-y', walkable: true },
+        { id: 'c5_dawn1', x: 2, y: -4, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true }
       ],
       sliders: [
         {
@@ -905,8 +1001,8 @@
           baseX: 1,
           baseY: 3,
           baseZ: 0,
-          minStep: 0, // x = 1
-          maxStep: 2, // x = 3
+          minStep: 0,
+          maxStep: 2,
           initialStep: 0,
           rideable: true,
           blocks: [
@@ -918,11 +1014,11 @@
         {
           id: 'crank1',
           pivot: { x: 3, y: 1, z: -1 },
-          dzElevator: { triggeredBy: 'sw1', dzActive: 1 }, // rises from z=-1 to z=0!
+          dzElevator: { triggeredBy: 'sw1', dzActive: 1 },
           pivotWalkable: true,
           pivotId: 'c5_piv1',
           initialState: 0,
-          stateAngles: [0, 180], // 0: (-1,0)->(2,1) connects to sw2 at (1,1); 180: (+1,0)->(4,1) optical bridge!
+          stateAngles: [0, 90, 180], // 0: (-1,0)->(2,1) sw2; 1: (0,-1)->(3,0) doorA; 2: (+1,0)->(4,1) opt1!
           arms: [
             { id: 'c5_arm1', dx: -1, dy: 0, dz: 0, type: 'block', walkable: true }
           ]
@@ -930,36 +1026,46 @@
       ],
       elevators: [
         {
-          id: 'elev2',
+          id: 'elev1',
           triggeredBy: 'sw2',
-          dzActive: 2, // raises (7,3,0) to (7,3,2), matching (5,1,0) + (2,2,2)!
+          dzActive: 2, // (7,3,0->2) matches (4,1,0) +x!
           blocks: [
-            { id: 'c5_plumb', x: 7, y: 3, z: -0.9, h: 0.9, type: 'pendant', walkable: false },
-            { id: 'c5_opt_in', x: 7, y: 3, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
-            { id: 'c5_st', x: 7, y: 2, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c5_up1', x: 7, y: 1, z: 1, h: 1, type: 'block', walkable: true },
-            { id: 'c5_up2', x: 6, y: 1, z: 1, h: 1, type: 'block', walkable: true, arch: true },
-            { id: 'c5_altar', x: 5, y: 1, z: 1, h: 1, type: 'altar', walkable: true }
+            { id: 'c5_plumb1', x: 7, y: 3, z: -0.9, h: 0.9, type: 'pendant', walkable: false },
+            { id: 'c5_opt1_in', x: 7, y: 3, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c5_st1', x: 7, y: 2, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c5_m1', x: 7, y: 1, z: 1, h: 1, type: 'block', walkable: true },
+            { id: 'c5_sw3', x: 6, y: 1, z: 1, h: 1, type: 'switch', switchId: 'sw3', walkable: true }
+          ]
+        },
+        {
+          id: 'elev2',
+          triggeredBy: 'sw3',
+          dzActive: 2, // (5,-2,1->3) matches (2,-4,1) +x!
+          blocks: [
+            { id: 'c5_plumb2', x: 5, y: -2, z: 0.2, h: 0.8, type: 'pendant', walkable: false },
+            { id: 'c5_opt2_in', x: 5, y: -2, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c5_st2', x: 5, y: -3, z: 1, h: 1, type: 'stair', dir: '-y', walkable: true },
+            { id: 'c5_crown', x: 5, y: -4, z: 2, h: 1, type: 'block', walkable: true, arch: true },
+            { id: 'c5_altar', x: 5, y: -5, z: 2, h: 1, type: 'altar', walkable: true }
           ]
         }
       ],
       opticalLinks: [
         {
-          id: 'opt_c5',
+          id: 'opt_c5_1',
           fromId: 'c5_arm1',
-          toId: 'c5_opt_in',
-          condition: (st) => st.switches.sw1 && st.switches.sw2 && st.cranks.crank1 === 1
+          toId: 'c5_opt1_in',
+          condition: (st) => st.switches.sw1 && st.elevs.elev1 === 1 && st.cranks.crank1 === 2
+        },
+        {
+          id: 'opt_c5_2',
+          fromId: 'c5_dawn1',
+          toId: 'c5_opt2_in',
+          condition: (st) => st.elevs.elev2 === 1
         }
       ]
     }
   ];
-
-  // Clean up c4_obs overlap with crankB state 0: replace c4_obs with a distant moon pillar so crankB swings freely!
-  CHAPTERS[3].staticBlocks = CHAPTERS[3].staticBlocks.filter(b => b.id !== 'c4_obs');
-  CHAPTERS[3].staticBlocks.push(
-    { id: 'c4_dec_p', x: 4, y: -2, z: -1, h: 3.5, type: 'tower', walkable: false },
-    { id: 'c4_dec_p_sp', x: 4, y: -2, z: 2.5, h: 1.2, type: 'spire', walkable: false }
-  );
 
   // =========================================================================
   // 4. WORLD GRAPH & MECHANISM EVALUATOR (Pure functions, shared with solver)
@@ -1116,7 +1222,7 @@
       }
     }
 
-    // Optical links
+    // Optical links & Twin Doorway Portals
     const activeOpticals = [];
     for (const ol of chapter.opticalLinks) {
       if (ol.condition(logicalState)) {
@@ -1130,12 +1236,18 @@
       }
     }
 
+    for (const b of walkables) {
+      if (b.type === 'portal' && b.portalTo && adj.has(b.portalTo)) {
+        adj.get(b.id).push({ to: b.portalTo, portal: true });
+      }
+    }
+
     return { blocks, byId, adj, walkPos, activeOpticals };
   }
 
   function findPath(adj, startId, goalId) {
     if (startId === goalId) return [];
-    const q = [[{ id: startId, optical: false }]];
+    const q = [[{ id: startId, optical: false, portal: false }]];
     const seen = new Set([startId]);
     while (q.length) {
       const path = q.shift();
@@ -1144,7 +1256,7 @@
       for (const e of neighbors) {
         if (seen.has(e.to)) continue;
         seen.add(e.to);
-        const nextPath = path.concat({ id: e.to, optical: e.optical });
+        const nextPath = path.concat({ id: e.to, optical: !!e.optical, portal: !!e.portal });
         if (e.to === goalId) return nextPath.slice(1);
         q.push(nextPath);
       }
@@ -1292,8 +1404,8 @@
     };
 
     for (const cr of ch.cranks) {
-      const stIdx = solvedPreview ? 1 : cr.initialState;
       const angs = cr.stateAngles || [0, -90];
+      const stIdx = solvedPreview ? (cr.previewState !== undefined ? cr.previewState : angs.length - 1) : cr.initialState;
       state.logical.cranks[cr.id] = stIdx;
       state.anim.crankAngles[cr.id] = angs[stIdx];
       state.anim.crankTargets[cr.id] = angs[stIdx];
@@ -1303,7 +1415,10 @@
       }
     }
     for (const sl of ch.sliders) {
-      const stp = solvedPreview ? sl.maxStep : sl.initialStep;
+      let stp = sl.initialStep;
+      if (solvedPreview) {
+        stp = (ch.id === 3 && sl.id === 'totemB') ? 2 : sl.maxStep;
+      }
       state.logical.sliders[sl.id] = stp;
       state.anim.sliderSteps[sl.id] = stp;
       state.anim.sliderTargets[sl.id] = stp;
@@ -1312,6 +1427,9 @@
       if (b.switchId) state.logical.switches[b.switchId] = solvedPreview;
     }
     for (const el of ch.elevators) {
+      for (const eb of el.blocks) {
+        if (eb.switchId) state.logical.switches[eb.switchId] = solvedPreview;
+      }
       state.logical.elevs[el.id] = solvedPreview ? 1 : 0;
       state.anim.elevDz[el.id] = solvedPreview ? el.dzActive : 0;
     }
@@ -1553,27 +1671,98 @@
     const steps = 4;
     const dir = b.dir;
     const baseZ = b.z + b.h;
-    for (let i = 0; i < steps; i++) {
-      const t0 = -0.5 + i / steps;
-      const t1 = -0.5 + (i + 1) / steps;
-      const stepH = (i + 1) / steps;
+    const riserCol = pal.riser || pal.right;
+
+    // Draw back-to-front in isometric painter order:
+    // For -y and -x (climbing away from camera), k=steps-1 is furthest/highest, k=0 is closest/lowest.
+    // For +y and +x (climbing toward camera), k=0 is furthest/lowest, k=steps-1 is closest/highest.
+    const order = (dir === '-y' || dir === '-x')
+      ? [3, 2, 1, 0]
+      : [0, 1, 2, 3];
+
+    for (const k of order) {
       let x0 = b.x - 0.5, x1 = b.x + 0.5, y0 = b.y - 0.5, y1 = b.y + 0.5;
-      if (dir === '-y') { y0 = b.y - t1; y1 = b.y - t0; } // i=0 at +y (low), i=3 at -y (high)
-      else if (dir === '+y') { y0 = b.y + t0; y1 = b.y + t1; }
-      else if (dir === '-x') { x0 = b.x - t1; x1 = b.x - t0; } // i=0 at +x (low), i=3 at -x (high)
-      else if (dir === '+x') { x0 = b.x + t0; x1 = b.x + t1; }
+      if (dir === '-y') {
+        y1 = b.y + 0.5 - k / steps;
+        y0 = b.y + 0.5 - (k + 1) / steps;
+      } else if (dir === '+y') {
+        y0 = b.y - 0.5 + k / steps;
+        y1 = b.y - 0.5 + (k + 1) / steps;
+      } else if (dir === '-x') {
+        x1 = b.x + 0.5 - k / steps;
+        x0 = b.x + 0.5 - (k + 1) / steps;
+      } else if (dir === '+x') {
+        x0 = b.x - 0.5 + k / steps;
+        x1 = b.x - 0.5 + (k + 1) / steps;
+      }
 
       const p = (px, py, pz) => projectRaw(px, py, pz, cx, cy, S);
-      const zBot = baseZ + i / steps;
-      const zTop = baseZ + stepH;
+      const zBot = baseZ;
+      const zTop = baseZ + (k + 1) / steps;
 
       const tN = p(x0, y0, zTop), tE = p(x1, y0, zTop), tS = p(x1, y1, zTop), tW = p(x0, y1, zTop);
-      const bW = p(x0, y1, baseZ), bS = p(x1, y1, baseZ), bE = p(x1, y0, baseZ);
+      const bW = p(x0, y1, zBot), bS = p(x1, y1, zBot), bE = p(x1, y0, zBot);
 
-      poly(ctx, [tW, tS, bS, bW], pal.left, pal.edge, 0.55);
-      poly(ctx, [tS, tE, bE, bS], pal.right, pal.edge, 0.55);
-      poly(ctx, [tN, tE, tS, tW], pal.top, pal.edge, 0.7);
+      // Left (+y) face & Right (+x) face; shade visible riser slightly deeper for crisp stair silhouette
+      const leftFill = (dir === '-y') ? riserCol : pal.left;
+      const rightFill = (dir === '-x') ? riserCol : pal.right;
+      poly(ctx, [tW, tS, bS, bW], leftFill, pal.edge, 0.5);
+      poly(ctx, [tS, tE, bE, bS], rightFill, pal.edge, 0.5);
+      poly(ctx, [tN, tE, tS, tW], pal.top, pal.edge, 0.72);
     }
+  }
+
+  function drawPortal(b, pal, cx, cy, S, t) {
+    drawBox(b, pal, cx, cy, S);
+    const sz = b.z + b.h;
+    const face = b.portalFace || '-y';
+    // Build twin-stone doorway frame standing on back edge (-y or -x)
+    let boxCfg;
+    if (face === '-x') {
+      boxCfg = { x: b.x - 0.36, y: b.y, z: sz, h: 1.55 };
+    } else {
+      boxCfg = { x: b.x, y: b.y - 0.36, z: sz, h: 1.55 };
+    }
+    const rX = face === '-x' ? 0.14 : 0.42;
+    const rY = face === '-y' ? 0.14 : 0.42;
+    const p = (dx, dy, dz) => projectRaw(boxCfg.x + dx, boxCfg.y + dy, boxCfg.z + dz, cx, cy, S);
+    const tN = p(-rX, -rY, boxCfg.h), tE = p(rX, -rY, boxCfg.h), tS = p(rX, rY, boxCfg.h), tW = p(-rX, rY, boxCfg.h);
+    const bE = p(rX, -rY, 0), bS = p(rX, rY, 0), bW = p(-rX, rY, 0);
+
+    poly(ctx, [tW, tS, bS, bW], pal.left, pal.edge, 0.7);
+    poly(ctx, [tS, tE, bE, bS], pal.right, pal.edge, 0.7);
+    poly(ctx, [tN, tE, tS, tW], pal.top, pal.edge, 0.75);
+
+    // Subtle crowning pediment cap
+    const cap = p(0, 0, boxCfg.h + 0.32);
+    poly(ctx, [tW, tS, cap], pal.left, pal.edge, 0.6);
+    poly(ctx, [tS, tE, cap], pal.right, pal.edge, 0.6);
+
+    // Dark keyhole / lancet doorway opening facing camera with faint warm inner glow
+    const glow = 0.55 + 0.45 * Math.sin(t * 2.4);
+    const doorPts = face === '-x' ? [
+      p(rX + 0.004, -0.22, 0.02),
+      p(rX + 0.004,  0.22, 0.02),
+      p(rX + 0.004,  0.22, 0.92),
+      p(rX + 0.004,  0.00, 1.22),
+      p(rX + 0.004, -0.22, 0.92)
+    ] : [
+      p(-0.22, rY + 0.004, 0.02),
+      p( 0.22, rY + 0.004, 0.02),
+      p( 0.22, rY + 0.004, 0.92),
+      p( 0.00, rY + 0.004, 1.22),
+      p(-0.22, rY + 0.004, 0.92)
+    ];
+    poly(ctx, doorPts, pal.darkAccent, pal.accent, 1.0);
+
+    // Luminous threshold dot / diamond inside arch
+    const dCtr = face === '-x' ? p(rX + 0.006, 0, 0.58) : p(0, rY + 0.006, 0.58);
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 226, 150, ${0.42 + 0.35 * glow})`;
+    ctx.beginPath();
+    ctx.arc(dCtr.sx, dCtr.sy, S * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawSwitch(b, pal, cx, cy, S, pressed, t) {
@@ -1696,12 +1885,13 @@
     ctx.restore();
   }
 
-  function drawProtagonist(sx, sy, S, walkPhase, facingX, t) {
+  function drawProtagonist(sx, sy, S, walkPhase, facingX, t, alpha = 1) {
     // Minimalist white conical hat & cloak (Monument Valley traveler silhouette)
     const bob = walkPhase > 0 ? Math.abs(Math.sin(walkPhase * Math.PI * 2)) * S * 0.08 : Math.sin(t * 2.5) * S * 0.015;
     const footStride = walkPhase > 0 ? Math.sin(walkPhase * Math.PI * 2) * S * 0.1 : 0;
 
     ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(sx, sy - bob);
 
     // Soft ground shadow
@@ -1764,7 +1954,7 @@
     const p = projectRaw(cr.pivot.x, cr.pivot.y, cr.pivot.z + dz - 0.55, cx, cy, S);
     const R = S * 0.56;
 
-    // Subtle pulsing guide ring
+    // Subtle pulsing guide ring + orientation notches
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
     ctx.save();
     ctx.translate(p.sx, p.sy);
@@ -1775,6 +1965,15 @@
     ctx.setLineDash([4, 5]);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    const angList = cr.stateAngles || [0, -90];
+    for (const aDeg of angList) {
+      const aRad = aDeg * Math.PI / 180;
+      ctx.beginPath();
+      ctx.arc(Math.cos(aRad) * (R + S * 0.24), Math.sin(aRad) * (R + S * 0.24), S * 0.05, 0, Math.PI * 2);
+      ctx.fillStyle = Math.abs(aDeg - angleDeg) < 8 ? pal.accent : 'rgba(255,255,255,0.45)';
+      ctx.fill();
+    }
 
     // Wheel rim
     ctx.beginPath();
@@ -1892,15 +2091,15 @@
   }
 
   function stepTriggeredMechanismUpdate(ch) {
-    // Check switches
+    // Check switches (supports switches on both static blocks and moving elevators!)
     const curId = state.playerTileId;
-    const curStatic = ch.staticBlocks.find(b => b.id === curId);
-    if (curStatic && curStatic.switchId && !state.logical.switches[curStatic.switchId]) {
-      state.logical.switches[curStatic.switchId] = true;
+    const worldNow = buildWorld(ch, state.anim, state.logical);
+    const curBlock = worldNow.byId.get(curId);
+    if (curBlock && curBlock.switchId && !state.logical.switches[curBlock.switchId]) {
+      state.logical.switches[curBlock.switchId] = true;
       AudioEngine.switchOn();
       showToast('金色机关已共鸣，隐匿结构正在升起', 2600);
-      const world = buildWorld(ch, state.anim, state.logical);
-      const p = world.walkPos(world.byId.get(curId));
+      const p = worldNow.walkPos(curBlock);
       const scr = projectRaw(p.x, p.y, p.z, state.cam.cx, state.cam.cy, state.cam.S);
       state.ripples.push({ sx: scr.sx, sy: scr.sy, t: 0, color: '#ffe38e' });
     }
@@ -2218,11 +2417,13 @@
           fromId: state.playerTileId,
           toId: next.id,
           optical: next.optical,
+          portal: next.portal,
           t: 0,
-          dur: next.optical ? 0.38 : 0.28,
+          dur: next.portal ? 0.62 : (next.optical ? 0.38 : 0.28),
           stepIdx: Math.floor(Math.random() * 5)
         };
-        AudioEngine.step(state.walkSeg.stepIdx);
+        if (next.portal) AudioEngine.opticalAlign();
+        else AudioEngine.step(state.walkSeg.stepIdx);
       }
       if (state.walkSeg) {
         state.walkSeg.t += dt / state.walkSeg.dur;
@@ -2322,7 +2523,7 @@
     controlHitboxes = { cranks: [], sliders: [], walkables: [] };
 
     // Compute protagonist position & depth
-    let charSX = 0, charSY = 0, charDepth = 0, walkPhase = 0, facingX = 1;
+    let charSX = 0, charSY = 0, charDepth = 0, walkPhase = 0, facingX = 1, charAlpha = 1;
     const standingBlock = world.byId.get(state.playerTileId);
     if (standingBlock) {
       if (state.walkSeg) {
@@ -2333,29 +2534,52 @@
         const sA = projectRaw(pA.x, pA.y, pA.z, cx, cy, S);
         const sB = projectRaw(pB.x, pB.y, pB.z, cx, cy, S);
         const u = Math.min(1, state.walkSeg.t);
-        // CRITICAL ESCHER FIX: linear screen interpolation during optical bridge crossing + max depth!
-        charSX = lerp(sA.sx, sB.sx, u);
-        charSY = lerp(sA.sy, sB.sy, u);
-        facingX = sB.sx >= sA.sx ? 1 : -1;
-        walkPhase = u * 2;
-        if (state.walkSeg.optical) {
-          charDepth = Math.max(bA.x + bA.y + bA.z, bB.x + bB.y + bB.z) + 1.35;
+        if (state.walkSeg.portal) {
+          // Smooth doorway dissolve & re-emergence
+          if (u < 0.5) {
+            const q = u / 0.5;
+            charSX = sA.sx;
+            charSY = sA.sy - q * S * 0.12;
+            charAlpha = 1 - q;
+            charDepth = bA.x + bA.y + bA.z + 1.4;
+          } else {
+            const q = (u - 0.5) / 0.5;
+            charSX = sB.sx;
+            charSY = sB.sy - (1 - q) * S * 0.12;
+            charAlpha = q;
+            charDepth = bB.x + bB.y + bB.z + 1.4;
+          }
+          walkPhase = u * 1.5;
         } else {
-          charDepth = lerp(bA.x + bA.y + bA.z, bB.x + bB.y + bB.z, u) + 1.35;
+          // CRITICAL ESCHER & STAIR FIX: linear screen interpolation + safe stair depth!
+          charSX = lerp(sA.sx, sB.sx, u);
+          // Add subtle stair-step cadence when walking on/off stair tiles
+          const isStair = bA.type === 'stair' || bB.type === 'stair';
+          const stepLift = isStair ? Math.sin(u * Math.PI * 2) * S * 0.05 : 0;
+          charSY = lerp(sA.sy, sB.sy, u) - Math.abs(stepLift);
+          facingX = sB.sx >= sA.sx ? 1 : -1;
+          walkPhase = u * 2;
+          const dA = bA.x + bA.y + bA.z + (bA.type === 'stair' ? 0.45 : 0);
+          const dB = bB.x + bB.y + bB.z + (bB.type === 'stair' ? 0.45 : 0);
+          if (state.walkSeg.optical || isStair) {
+            charDepth = Math.max(dA, dB) + 1.4;
+          } else {
+            charDepth = lerp(dA, dB, u) + 1.4;
+          }
         }
       } else {
         const p = world.walkPos(standingBlock);
         const s = projectRaw(p.x, p.y, p.z, cx, cy, S);
         charSX = s.sx;
         charSY = s.sy;
-        charDepth = standingBlock.x + standingBlock.y + standingBlock.z + 1.35;
+        charDepth = standingBlock.x + standingBlock.y + standingBlock.z + (standingBlock.type === 'stair' ? 0.45 : 0) + 1.4;
       }
     }
 
     // Painter's render queue
     const items = [];
     for (const b of world.blocks) {
-      const baseDepth = b.x + b.y + b.z;
+      const baseDepth = b.x + b.y + b.z + (b.type === 'stair' ? 0.45 : 0);
       items.push({ kind: 'block', b, depth: baseDepth });
       if (b.arch) {
         // Front portal arch pillar renders slightly in front of protagonist on same tile!
@@ -2376,7 +2600,7 @@
     // Subtle water reflections for pillars/totems below horizon
     for (const b of world.blocks) {
       if (b.type === 'pillar' || b.type === 'totem') {
-        const base = projectRaw(b.x, b.y, b.z - (b.type === 'totem' ? b.h - 1 : 0), cx, cy, S);
+        const base = projectRaw(b.x, b.y, b.z - (b.type === 'totem' ? (b.shaft || 2.6) - b.h : 0), cx, cy, S);
         if (base.sy > horizonY - S * 0.5) {
           ctx.save();
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
@@ -2393,7 +2617,7 @@
     // Draw sorted blocks & protagonist
     for (const it of items) {
       if (it.kind === 'char') {
-        drawProtagonist(charSX, charSY, S, walkPhase, facingX, t);
+        drawProtagonist(charSX, charSY, S, walkPhase, facingX, t, charAlpha);
       } else if (it.kind === 'archFront') {
         drawArchFront(it.b, pal, cx, cy, S);
       } else {
@@ -2401,6 +2625,7 @@
         if (b.type === 'spire') drawSpire(b, pal, cx, cy, S);
         else if (b.type === 'pendant') drawPendant(b, pal, cx, cy, S);
         else if (b.type === 'stair') drawStair(b, pal, cx, cy, S);
+        else if (b.type === 'portal') drawPortal(b, pal, cx, cy, S, t);
         else if (b.type === 'switch') drawSwitch(b, pal, cx, cy, S, !!state.logical.switches[b.switchId], t);
         else if (b.type === 'altar') drawAltar(b, pal, cx, cy, S, t);
         else if (b.type === 'totem') drawTotem(b, pal, cx, cy, S, t);
