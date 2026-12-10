@@ -110,7 +110,8 @@ function solveChapter(ch) {
         ch.cranks.some(c => c.pivotId === targetId) ||
         ch.sliders.some(s => s.blocks.some(sb => sb.id === targetId)) ||
         targetId === 'c1_e1_edge' || targetId === 'c2_w3' ||
-        targetId === 'c5_court1' || targetId === 'c5_court2';
+        targetId === 'c5_court1' || targetId === 'c5_court2' ||
+        targetId === 'c6_w_edge' || targetId === 'c7_east' || targetId === 'c8_piv1';
       if (!isInteresting) continue;
 
       const p = findPath(world.adj, cur.tile, targetId);
