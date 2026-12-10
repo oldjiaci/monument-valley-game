@@ -401,6 +401,134 @@
     color: #6b6275;
     border: 1px solid rgba(55, 45, 70, 0.16);
   }
+
+  /* Victory Pop-Out Architectural Showcase Modal */
+  @keyframes victoryCardIn {
+    0% { opacity: 0; transform: scale(0.88) translateY(18px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes bubblePopIn {
+    0% { opacity: 0; transform: scale(0.84) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes ticketPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+  }
+  .modal-card.victory-card {
+    max-width: 370px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px 20px 18px;
+    gap: 10px;
+    position: relative;
+    text-align: center;
+    background: linear-gradient(165deg, rgba(255, 252, 247, 0.98), rgba(246, 238, 229, 0.96));
+    border: 1px solid rgba(217, 152, 85, 0.35);
+  }
+  .modal-backdrop.open .modal-card.victory-card {
+    animation: victoryCardIn 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+  }
+  .victory-exhibit-pill {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(47, 42, 56, 0.08);
+    color: #5b5169;
+    margin: 0 auto;
+  }
+  .victory-headline {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+    color: #262133;
+    margin-top: 2px;
+  }
+  .reward-stage {
+    position: relative;
+    width: 270px;
+    height: 176px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #rewardCanvas {
+    width: 270px;
+    height: 176px;
+    display: block;
+  }
+  .prize-bubble {
+    position: relative;
+    background: linear-gradient(135deg, #fff9ec, #fef1d8);
+    border: 1.5px solid #e4b862;
+    border-radius: 14px;
+    padding: 11px 14px;
+    box-shadow: 0 8px 20px rgba(196, 138, 52, 0.16);
+  }
+  .modal-backdrop.open .prize-bubble {
+    animation: bubblePopIn 0.42s 0.16s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+  }
+  .modal-backdrop.preview-settled .modal-card.victory-card,
+  .modal-backdrop.preview-settled .prize-bubble {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .prize-bubble::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 13px;
+    height: 13px;
+    background: #fff8ea;
+    border-left: 1.5px solid #e4b862;
+    border-top: 1.5px solid #e4b862;
+  }
+  .prize-voice {
+    font-size: 12.5px;
+    color: #4a3d31;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .prize-cta-tag {
+    margin-top: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #d97c4a, #c75b4c);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .prize-ticket {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #746982;
+    background: rgba(47, 42, 56, 0.05);
+    border: 1px dashed rgba(47, 42, 56, 0.18);
+    border-radius: 10px;
+    padding: 6px 12px;
+  }
+  .ticket-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2ab673;
+    box-shadow: 0 0 8px rgba(42, 182, 115, 0.6);
+    animation: ticketPulse 1.8s ease-in-out infinite;
+  }
+  .victory-sub-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
 </style>
 </head>
 <body>
@@ -463,13 +591,25 @@
 
 <!-- Chapter Clear / Victory Modal -->
 <div id="clearModal" class="modal-backdrop">
-  <div class="modal-card" style="text-align:center;">
-    <div style="margin:0 auto;width:20px;height:20px;border:2px solid #d97c6b;transform:rotate(45deg);"></div>
-    <div id="clearTitle" class="modal-title">圣坛已鸣响</div>
-    <div id="clearSub" class="modal-sub">光线在不可能的转折处重新交汇。</div>
-    <button id="btnNextChapter" class="modal-btn">再来一关 · 随机抽取</button>
-    <button id="btnReplayChapter" class="modal-btn ghost">重游本关</button>
-    <button id="btnPickFromClear" class="secondary-link" style="color:#6b6275;font-size:12px;">自选其他关卡</button>
+  <div class="modal-card victory-card">
+    <div id="clearExhibitPill" class="victory-exhibit-pill">展品 01 · 折翼展亭</div>
+    <div id="clearTitle" class="victory-headline">恭喜通关</div>
+    <div class="reward-stage">
+      <canvas id="rewardCanvas"></canvas>
+    </div>
+    <div class="prize-bubble">
+      <div id="prizeVoice" class="prize-voice"></div>
+      <div class="prize-cta-tag">✦ 请凭本界面前往展台兑换奖品 ✦</div>
+    </div>
+    <div class="prize-ticket">
+      <span style="display:flex;align-items:center;gap:6px;"><span class="ticket-dot"></span><span id="prizeCode">通关凭证 #MV-01-0000</span></span>
+      <span id="clearSub">0 步 · 0 次旋转</span>
+    </div>
+    <button id="btnNextChapter" class="modal-btn" style="width:100%;">再来一关 · 随机抽取</button>
+    <div class="victory-sub-actions">
+      <button id="btnReplayChapter" class="modal-btn ghost" style="flex:1;padding:10px 12px;font-size:12.5px;">重游本关</button>
+      <button id="btnPickFromClear" class="modal-btn ghost" style="flex:1;padding:10px 12px;font-size:12.5px;">自选关卡</button>
+    </div>
   </div>
 </div>
 
@@ -1854,10 +1994,82 @@
   const chapterModal = document.getElementById('chapterModal');
   const chapterListEl = document.getElementById('chapterList');
   const clearModal = document.getElementById('clearModal');
+  const clearExhibitPill = document.getElementById('clearExhibitPill');
   const clearTitle = document.getElementById('clearTitle');
   const clearSub = document.getElementById('clearSub');
+  const prizeVoice = document.getElementById('prizeVoice');
+  const prizeCode = document.getElementById('prizeCode');
+  const rewardCanvas = document.getElementById('rewardCanvas');
+  const rewardCtx = rewardCanvas.getContext('2d');
   const btnNextChapter = document.getElementById('btnNextChapter');
   const orbitDotEls = Array.from(document.querySelectorAll('#orbitDots .orbit-dot'));
+
+  const MODEL_GREETINGS = {
+    1: '「我是 01 号折翼展亭！双翼已为你展开，快去展台兑换你的通关奖品吧～」',
+    2: '「我是 02 号折木构筑！菱格木塔已为你连通，快凭此界面领取专属奖品吧～」',
+    3: '「我是 03 号月拱水岸！金色月拱已点亮，请前往展台兑换你的纪念奖品吧～」',
+    4: '「我是 04 号云壳艺馆！云端展壳为你开启，快带我去展台领取奖品吧～」',
+    5: '「我是 05 号纪念碑迷宫！透明方冠已解锁，快去展台兑换你的通关好礼吧～」',
+    6: '「我是 06 号波浪台地！悬挑方塔与圆院已拼合，请到展台领取专属奖品吧～」',
+    7: '「我是 07 号塔楼别墅！金冠双塔已鸣响，快凭此通关凭证兑换奖品吧～」',
+    8: '「我是 08 号科技馆新馆！叠级金属壳与穹顶天窗已点亮，快去展台领奖吧～」'
+  };
+
+  const rewardState = {
+    open: false,
+    chapter: null,
+    t: 0,
+    particles: [],
+    motes: Array.from({ length: 6 }, (_, i) => ({
+      phase: (i / 6) * Math.PI * 2,
+      rad: 76 + (i % 3) * 18,
+      yAmp: 12 + (i % 2) * 8,
+      r: 1.6 + (i % 2) * 0.9
+    }))
+  };
+
+  function openClearModal(ch, fixedCode = null, settledPreview = false) {
+    const rw = 270, rh = 176;
+    rewardCanvas.width = Math.round(rw * dpr);
+    rewardCanvas.height = Math.round(rh * dpr);
+    clearExhibitPill.textContent = `展品 0${ch.id} · ${ch.name}`;
+    clearTitle.textContent = '恭喜通关';
+    prizeVoice.textContent = MODEL_GREETINGS[ch.id] || `「我是 0${ch.id} 号${ch.name}！请前往展台领取通关奖品～」`;
+    clearSub.textContent = `${state.stats.steps} 步 · ${state.stats.rotations} 次旋转`;
+    const code4 = fixedCode || String((Date.now() % 9000) + 1000);
+    prizeCode.textContent = `通关凭证 #MV-0${ch.id}-${code4}`;
+
+    const pal = ch.palette;
+    rewardState.particles = Array.from({ length: 28 }, (_, i) => {
+      const ang = (i / 28) * Math.PI * 2 + Math.random() * 0.25;
+      const spd = 48 + Math.random() * 96;
+      return {
+        x: rw * 0.5,
+        y: rh * 0.52,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 36,
+        life: 1.0 + Math.random() * 0.7,
+        maxLife: 1.7,
+        size: 2.4 + Math.random() * 2.6,
+        rot: Math.random() * Math.PI,
+        diamond: i % 3 === 0,
+        color: i % 3 === 0 ? '#f0be59' : (i % 3 === 1 ? pal.accent : '#ffffff')
+      };
+    });
+    rewardState.chapter = ch;
+    rewardState.t = settledPreview ? 0.75 : 0;
+    rewardState.open = true;
+
+    clearModal.classList.remove('open', 'preview-settled');
+    void clearModal.offsetWidth;
+    clearModal.classList.add('open');
+    if (settledPreview) clearModal.classList.add('preview-settled');
+  }
+
+  function closeClearModal() {
+    rewardState.open = false;
+    clearModal.classList.remove('open', 'preview-settled');
+  }
 
   function updateOrbitDots() {
     orbitDotEls.forEach((dot, i) => {
@@ -1924,7 +2136,7 @@
       if (state.mode === 'playing') titleOverlay.style.display = 'none';
     }, 550);
     hud.classList.remove('hidden');
-    clearModal.classList.remove('open');
+    closeClearModal();
     state.mode = 'playing';
     loadChapter(idx, false);
   }
@@ -1964,17 +2176,17 @@
   document.getElementById('btnOrbitRight').addEventListener('click', () => rotateCameraStep(1));
   btnNextChapter.addEventListener('click', () => {
     AudioEngine.click();
-    clearModal.classList.remove('open');
+    closeClearModal();
     startPlaying(pickRandomChapter());
   });
   document.getElementById('btnReplayChapter').addEventListener('click', () => {
     AudioEngine.click();
-    clearModal.classList.remove('open');
+    closeClearModal();
     startPlaying(state.chapterIdx);
   });
   document.getElementById('btnPickFromClear').addEventListener('click', () => {
     AudioEngine.click();
-    clearModal.classList.remove('open');
+    closeClearModal();
     openChapterList();
   });
 
@@ -2883,11 +3095,9 @@
         });
       }
       setTimeout(() => {
-        clearTitle.textContent = `${ch.name} · 通关达成`;
-        clearSub.textContent = `本局共行进 ${state.stats.steps} 步 · 切换视角 ${state.stats.rotations} 次`;
         btnNextChapter.textContent = '再来一关 · 随机抽取';
-        clearModal.classList.add('open');
-      }, 950);
+        openClearModal(ch);
+      }, 850);
     }
   }
 
@@ -3477,11 +3687,593 @@
     ctx.restore();
   }
 
+  function renderRewardModel(dt) {
+    if (!rewardState.open || !rewardState.chapter) return;
+    rewardState.t += dt;
+    const t = rewardState.t;
+    const ch = rewardState.chapter;
+    const pal = ch.palette;
+    const rw = 270, rh = 176;
+    const rctx = rewardCtx;
+
+    rctx.save();
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rctx.clearRect(0, 0, rw, rh);
+
+    // Pop-out spring physics: scale overshoot + upward hop + continuous 360° turntable spin
+    const u = Math.min(1, t / 0.65);
+    const popScale = u < 1 ? 1 - Math.exp(-5.5 * u) * Math.cos(u * Math.PI * 2.4) : 1;
+    const jumpY = u < 1 ? (1 - u) * (1 - u) * 16 - Math.sin(u * Math.PI) * 18 : 0;
+    const bobY = Math.sin(t * 2.5) * 4.0;
+    const yaw = 0.58 + t * 0.78 - (u < 1 ? (1 - u) * (1 - u) * 1.4 : 0);
+
+    const safeScale = Math.max(0.2, popScale);
+    const mS = 35.5 * safeScale;
+    const baseY = rh * 0.84;
+    const modelCx = rw * 0.5;
+    const modelCy = baseY - 12 + jumpY + bobY;
+
+    // 1. Soft radial golden / palette aura behind the model
+    const aura = rctx.createRadialGradient(modelCx, rh * 0.48, 8, modelCx, rh * 0.48, 102);
+    aura.addColorStop(0, 'rgba(255, 226, 156, 0.58)');
+    aura.addColorStop(0.55, 'rgba(255, 240, 206, 0.25)');
+    aura.addColorStop(1, 'rgba(255, 240, 206, 0)');
+    rctx.fillStyle = aura;
+    rctx.beginPath();
+    rctx.arc(modelCx, rh * 0.48, 102, 0, Math.PI * 2);
+    rctx.fill();
+
+    // 2. Gentle slow-drifting golden ambient motes
+    for (const m of rewardState.motes) {
+      const a = m.phase + t * 0.65;
+      const mx = modelCx + Math.cos(a) * (m.rad * 1.15);
+      const my = rh * 0.46 + Math.sin(a * 1.3) * m.yAmp - Math.abs(Math.sin(t + m.phase)) * 8;
+      rctx.save();
+      rctx.globalAlpha = 0.48 + 0.35 * Math.sin(t * 2.2 + m.phase);
+      rctx.fillStyle = '#e4b357';
+      rctx.beginPath();
+      rctx.arc(mx, my, m.r, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.restore();
+    }
+
+    // 3. Exhibition turntable plinth + cast shadow
+    const baseRx = 80 * Math.min(1.06, safeScale);
+    const baseRy = 26 * Math.min(1.06, safeScale);
+    rctx.save();
+    // Turntable drop shadow
+    rctx.fillStyle = 'rgba(42, 34, 54, 0.12)';
+    rctx.beginPath();
+    rctx.ellipse(modelCx, baseY + 10, baseRx * 1.05, baseRy * 1.05, 0, 0, Math.PI * 2);
+    rctx.fill();
+    // Cylindrical side rim of turntable
+    rctx.fillStyle = '#d7cec6';
+    rctx.beginPath();
+    rctx.ellipse(modelCx, baseY + 5, baseRx, baseRy, 0, 0, Math.PI);
+    rctx.lineTo(modelCx - baseRx, baseY);
+    rctx.ellipse(modelCx, baseY, baseRx, baseRy, 0, Math.PI, 0, true);
+    rctx.closePath();
+    rctx.fill();
+    // Top face of turntable
+    rctx.fillStyle = '#f8f3ec';
+    rctx.strokeStyle = 'rgba(217, 168, 92, 0.55)';
+    rctx.lineWidth = 1.2;
+    rctx.beginPath();
+    rctx.ellipse(modelCx, baseY, baseRx, baseRy, 0, 0, Math.PI * 2);
+    rctx.fill();
+    rctx.stroke();
+    // Rotating degree ticks around turntable rim
+    for (let k = 0; k < 12; k++) {
+      const a = yaw + (k / 12) * Math.PI * 2;
+      const tx0 = modelCx + Math.cos(a) * (baseRx * 0.84);
+      const ty0 = baseY + Math.sin(a) * (baseRy * 0.84);
+      const tx1 = modelCx + Math.cos(a) * (baseRx * 0.94);
+      const ty1 = baseY + Math.sin(a) * (baseRy * 0.94);
+      rctx.strokeStyle = k % 3 === 0 ? 'rgba(217, 146, 62, 0.72)' : 'rgba(130, 118, 142, 0.35)';
+      rctx.lineWidth = k % 3 === 0 ? 1.5 : 1;
+      rctx.beginPath();
+      rctx.moveTo(tx0, ty0);
+      rctx.lineTo(tx1, ty1);
+      rctx.stroke();
+    }
+    // Dynamic cast shadow of floating miniature
+    const shadowScale = Math.max(0.65, 0.96 - (bobY + jumpY * 0.2) * 0.012);
+    rctx.fillStyle = 'rgba(42, 34, 54, 0.16)';
+    rctx.beginPath();
+    rctx.ellipse(modelCx, baseY - 1, baseRx * 0.62 * shadowScale, baseRy * 0.58 * shadowScale, 0, 0, Math.PI * 2);
+    rctx.fill();
+    rctx.restore();
+
+    // 4. Painter-sorted 3D Architectural Miniature Builders
+    const proj = (x, y, z) => projectRaw(x, y, z, modelCx, modelCy, mS, yaw, 0, 0);
+    const depthPt = (x, y, z, layer = 0) => {
+      const r = toCamSpace(x, y, z, 0, 0, yaw);
+      return layer * 20 + (r.rx + r.ry) + z * 0.6;
+    };
+    const scene = [];
+
+    function addBox(x0, x1, y0, y1, z0, z1, palObj, layer = 0, opts = {}) {
+      const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
+      scene.push({
+        depth: depthPt(cx, cy, cz, layer),
+        draw: () => {
+          rctx.save();
+          if (opts.alpha !== undefined) rctx.globalAlpha = opts.alpha;
+          const faces = [
+            { nx: 1, ny: 0, pts: [proj(x1, y0, z1), proj(x1, y1, z1), proj(x1, y1, z0), proj(x1, y0, z0)] },
+            { nx: -1, ny: 0, pts: [proj(x0, y1, z1), proj(x0, y0, z1), proj(x0, y0, z0), proj(x0, y1, z0)] },
+            { nx: 0, ny: 1, pts: [proj(x0, y1, z1), proj(x1, y1, z1), proj(x1, y1, z0), proj(x0, y1, z0)] },
+            { nx: 0, ny: -1, pts: [proj(x1, y0, z1), proj(x0, y0, z1), proj(x0, y0, z0), proj(x1, y0, z0)] }
+          ];
+          const edgeCol = opts.edge || palObj.edge || 'rgba(255,255,255,0.45)';
+          for (const f of faces) {
+            if (!isFaceVisible(f.nx, f.ny, yaw)) continue;
+            poly(rctx, f.pts, shadeSide(f.nx, f.ny, yaw, palObj, false), edgeCol, 0.75);
+            if (opts.archSlot) {
+              const sW = opts.slotW || 0.16;
+              const sZ0 = z0 + (z1 - z0) * 0.16;
+              const sZ1 = z0 + (z1 - z0) * 0.78;
+              let ap = null;
+              if (Math.abs(f.nx) > 0.5) {
+                const xf = f.nx > 0 ? x1 + 0.008 : x0 - 0.008;
+                ap = [proj(xf, cy - sW, sZ0), proj(xf, cy + sW, sZ0), proj(xf, cy + sW, sZ1 - 0.08), proj(xf, cy, sZ1), proj(xf, cy - sW, sZ1 - 0.08)];
+              } else {
+                const yf = f.ny > 0 ? y1 + 0.008 : y0 - 0.008;
+                ap = [proj(cx - sW, yf, sZ0), proj(cx + sW, yf, sZ0), proj(cx + sW, yf, sZ1 - 0.08), proj(cx, yf, sZ1), proj(cx - sW, yf, sZ1 - 0.08)];
+              }
+              poly(rctx, ap, opts.archSlot, opts.archTrim || null, 0.7);
+            }
+          }
+          poly(rctx, [proj(x0, y0, z1), proj(x1, y0, z1), proj(x1, y1, z1), proj(x0, y1, z1)], opts.topCol || palObj.top, edgeCol, 0.75);
+          rctx.restore();
+        }
+      });
+    }
+
+    function addGlassBox(x0, x1, y0, y1, z0, z1, layer = 1) {
+      const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
+      scene.push({
+        depth: depthPt(cx, cy, cz, layer),
+        draw: () => {
+          const faces = [
+            { nx: 1, ny: 0, pts: [proj(x1, y0, z1), proj(x1, y1, z1), proj(x1, y1, z0), proj(x1, y0, z0)] },
+            { nx: -1, ny: 0, pts: [proj(x0, y1, z1), proj(x0, y0, z1), proj(x0, y0, z0), proj(x0, y1, z0)] },
+            { nx: 0, ny: 1, pts: [proj(x0, y1, z1), proj(x1, y1, z1), proj(x1, y1, z0), proj(x0, y1, z0)] },
+            { nx: 0, ny: -1, pts: [proj(x1, y0, z1), proj(x0, y0, z1), proj(x0, y0, z0), proj(x1, y0, z0)] }
+          ];
+          for (const f of faces) {
+            if (!isFaceVisible(f.nx, f.ny, yaw)) continue;
+            poly(rctx, f.pts, 'rgba(155, 224, 240, 0.38)', 'rgba(225, 248, 255, 0.85)', 0.9);
+            rctx.save();
+            rctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            rctx.lineWidth = 1.0;
+            rctx.beginPath();
+            rctx.moveTo(lerp(f.pts[0].sx, f.pts[1].sx, 0.2), lerp(f.pts[0].sy, f.pts[1].sy, 0.2));
+            rctx.lineTo(lerp(f.pts[3].sx, f.pts[2].sx, 0.7), lerp(f.pts[3].sy, f.pts[2].sy, 0.7));
+            rctx.stroke();
+            rctx.restore();
+          }
+          poly(rctx, [proj(x0, y0, z1), proj(x1, y0, z1), proj(x1, y1, z1), proj(x0, y1, z1)], 'rgba(218, 246, 255, 0.58)', 'rgba(255,255,255,0.88)', 0.85);
+        }
+      });
+    }
+
+    function addGlassCyl(cx, cy, rW, z0, z1, layer = 1) {
+      scene.push({
+        depth: depthPt(cx, cy, (z0 + z1) * 0.5, layer),
+        draw: () => {
+          const pb = proj(cx, cy, z0), pt = proj(cx, cy, z1);
+          const rx = mS * rW, ry = rx * 0.577;
+          rctx.save();
+          rctx.beginPath();
+          rctx.moveTo(pt.sx - rx, pt.sy);
+          rctx.lineTo(pb.sx - rx, pb.sy);
+          rctx.ellipse(pb.sx, pb.sy, rx, ry, 0, Math.PI, 0, true);
+          rctx.lineTo(pt.sx + rx, pt.sy);
+          rctx.closePath();
+          rctx.fillStyle = 'rgba(155, 224, 240, 0.40)';
+          rctx.fill();
+          rctx.strokeStyle = 'rgba(228, 248, 255, 0.88)';
+          rctx.lineWidth = 1.0;
+          rctx.stroke();
+          rctx.beginPath();
+          rctx.ellipse(pt.sx, pt.sy, rx, ry, 0, 0, Math.PI * 2);
+          rctx.fillStyle = 'rgba(218, 246, 255, 0.60)';
+          rctx.fill();
+          rctx.stroke();
+          rctx.restore();
+        }
+      });
+    }
+
+    function addPillar(x, y, z0, z1, col, w = 2.0, layer = 1) {
+      scene.push({
+        depth: depthPt(x, y, (z0 + z1) * 0.5, layer),
+        draw: () => {
+          const p0 = proj(x, y, z0), p1 = proj(x, y, z1);
+          rctx.save();
+          rctx.strokeStyle = col;
+          rctx.lineWidth = w * safeScale;
+          rctx.lineCap = 'round';
+          rctx.beginPath();
+          rctx.moveTo(p0.sx, p0.sy);
+          rctx.lineTo(p1.sx, p1.sy);
+          rctx.stroke();
+          rctx.restore();
+        }
+      });
+    }
+
+    function addPyramid(cx, cy, z0, zTip, r, palObj, layer = 2, finial = null) {
+      const tip = [cx, cy, zTip];
+      const corners = [
+        [cx - r, cy - r, z0],
+        [cx + r, cy - r, z0],
+        [cx + r, cy + r, z0],
+        [cx - r, cy + r, z0]
+      ];
+      const norms = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      for (let i = 0; i < 4; i++) {
+        const a = corners[i], b = corners[(i + 1) % 4];
+        const [nx, ny] = norms[i];
+        scene.push({
+          depth: depthPt((a[0] + b[0] + tip[0]) / 3, (a[1] + b[1] + tip[1]) / 3, (z0 + zTip) * 0.5, layer),
+          draw: () => {
+            poly(rctx, [proj(a[0], a[1], a[2]), proj(b[0], b[1], b[2]), proj(tip[0], tip[1], tip[2])],
+              shadeSide(nx, ny, yaw, palObj, false), 'rgba(255,255,255,0.42)', 0.75);
+          }
+        });
+      }
+      if (finial) {
+        scene.push({
+          depth: depthPt(cx, cy, zTip + 0.06, layer) + 0.5,
+          draw: () => {
+            const tp = proj(cx, cy, zTip);
+            rctx.fillStyle = finial;
+            rctx.beginPath();
+            rctx.arc(tp.sx, tp.sy, 2.2 * safeScale, 0, Math.PI * 2);
+            rctx.fill();
+          }
+        });
+      }
+    }
+
+    function addLatticeTower(cx, cy, r, z0, z1, palObj, style, layer = 1) {
+      addBox(cx - r, cx + r, cy - r, cy + r, z0, z1, palObj, layer);
+      scene.push({
+        depth: depthPt(cx, cy, (z0 + z1) * 0.5, layer) + 0.08,
+        draw: () => {
+          rctx.save();
+          rctx.strokeStyle = style === 'timber' ? '#c7915d' : '#e4bd68';
+          rctx.lineWidth = (style === 'timber' ? 1.5 : 1.3) * safeScale;
+          for (const [nx, ny] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            if (!isFaceVisible(nx, ny, yaw)) continue;
+            for (let i = 1; i <= 3; i++) {
+              const u = (-1 + i * 0.5) * r * 0.82;
+              if (Math.abs(nx) > 0.5) {
+                const xf = cx + nx * (r + 0.01);
+                if (style === 'timber') {
+                  const a = proj(xf, cy + u, z0 + 0.08), b = proj(xf, cy + u, z1 - 0.08);
+                  rctx.beginPath(); rctx.moveTo(a.sx, a.sy); rctx.lineTo(b.sx, b.sy); rctx.stroke();
+                } else {
+                  const hStep = (z1 - z0) * 0.28;
+                  const p0 = proj(xf, cy - r * 0.85, z0 + 0.1 + (i - 1) * hStep);
+                  const p1 = proj(xf, cy + r * 0.85, z0 + 0.36 + (i - 1) * hStep);
+                  const q0 = proj(xf, cy + r * 0.85, z0 + 0.1 + (i - 1) * hStep);
+                  const q1 = proj(xf, cy - r * 0.85, z0 + 0.36 + (i - 1) * hStep);
+                  rctx.beginPath(); rctx.moveTo(p0.sx, p0.sy); rctx.lineTo(p1.sx, p1.sy); rctx.moveTo(q0.sx, q0.sy); rctx.lineTo(q1.sx, q1.sy); rctx.stroke();
+                }
+              } else {
+                const yf = cy + ny * (r + 0.01);
+                if (style === 'timber') {
+                  const a = proj(cx + u, yf, z0 + 0.08), b = proj(cx + u, yf, z1 - 0.08);
+                  rctx.beginPath(); rctx.moveTo(a.sx, a.sy); rctx.lineTo(b.sx, b.sy); rctx.stroke();
+                } else {
+                  const hStep = (z1 - z0) * 0.28;
+                  const p0 = proj(cx - r * 0.85, yf, z0 + 0.1 + (i - 1) * hStep);
+                  const p1 = proj(cx + r * 0.85, yf, z0 + 0.36 + (i - 1) * hStep);
+                  const q0 = proj(cx + r * 0.85, yf, z0 + 0.1 + (i - 1) * hStep);
+                  const q1 = proj(cx - r * 0.85, yf, z0 + 0.36 + (i - 1) * hStep);
+                  rctx.beginPath(); rctx.moveTo(p0.sx, p0.sy); rctx.lineTo(p1.sx, p1.sy); rctx.moveTo(q0.sx, q0.sy); rctx.lineTo(q1.sx, q1.sy); rctx.stroke();
+                }
+              }
+            }
+          }
+          rctx.restore();
+        }
+      });
+    }
+
+    function addButterflyKey(x, y, z, col, layer = 0) {
+      scene.push({
+        depth: depthPt(x, y, z + 0.04, layer) + 0.25,
+        draw: () => {
+          const pL = proj(x - 0.18, y - 0.08, z + 0.01);
+          const pL2 = proj(x - 0.18, y + 0.08, z + 0.01);
+          const pMid = proj(x, y, z + 0.01);
+          const pR = proj(x + 0.18, y - 0.08, z + 0.01);
+          const pR2 = proj(x + 0.18, y + 0.08, z + 0.01);
+          poly(rctx, [pL, pL2, pMid], col, 'rgba(255,255,255,0.65)', 0.6);
+          poly(rctx, [pR, pR2, pMid], col, 'rgba(255,255,255,0.65)', 0.6);
+        }
+      });
+    }
+
+    function addStairBlock(x0, x1, y0, y1, z0, dir, palObj, layer = 1) {
+      const steps = 4;
+      for (let k = 0; k < steps; k++) {
+        let sx0 = x0, sx1 = x1, sy0 = y0, sy1 = y1;
+        if (dir === '+x') { sx0 = lerp(x0, x1, k / steps); sx1 = lerp(x0, x1, (k + 1) / steps); }
+        else if (dir === '-x') { sx1 = lerp(x1, x0, k / steps); sx0 = lerp(x1, x0, (k + 1) / steps); }
+        else if (dir === '+y') { sy0 = lerp(y0, y1, k / steps); sy1 = lerp(y0, y1, (k + 1) / steps); }
+        else { sy1 = lerp(y1, y0, k / steps); sy0 = lerp(y1, y0, (k + 1) / steps); }
+        addBox(sx0, sx1, sy0, sy1, z0, z0 + (k + 1) * 0.18, palObj, layer);
+      }
+    }
+
+    // Build exact per-chapter exhibition architectural model
+    if (ch.id === 1) {
+      // 01: 折翼展亭 - jade-white stepped plinth + cyan PETG glass walls + origami twin-ridge wing canopy
+      addBox(-1.25, 1.25, -0.95, 0.95, 0, 0.32, pal, 0);
+      addBox(-0.9, 0.9, -0.68, 0.68, 0.32, 0.52, pal, 0);
+      for (const [px, py] of [[-0.85, -0.6], [0.85, -0.6], [-0.85, 0.6], [0.85, 0.6]]) {
+        addPillar(px, py, 0.5, 1.55, pal.left, 2.2, 1);
+      }
+      addGlassBox(-0.75, 0.75, -0.14, 0.14, 0.52, 1.48, 1);
+      addGlassBox(-0.14, 0.14, -0.58, 0.58, 0.52, 1.48, 1);
+      // Folded Wing Canopy: 4 origami wing triangles sorted back-to-front
+      const wPeak = [0, 0, 2.38];
+      const wNW = [-1.18, -0.82, 1.72], wNE = [1.18, -0.82, 1.50];
+      const wSE = [1.18, 0.82, 1.78], wSW = [-1.18, 0.82, 1.50];
+      const wingFacets = [
+        { pts: [wNW, wNE, wPeak], col: '#ffffff' },
+        { pts: [wNE, wSE, wPeak], col: pal.right },
+        { pts: [wSE, wSW, wPeak], col: '#f5f8fa' },
+        { pts: [wSW, wNW, wPeak], col: pal.left }
+      ];
+      for (const wf of wingFacets) {
+        const fcX = (wf.pts[0][0] + wf.pts[1][0] + wf.pts[2][0]) / 3;
+        const fcY = (wf.pts[0][1] + wf.pts[1][1] + wf.pts[2][1]) / 3;
+        const fcZ = (wf.pts[0][2] + wf.pts[1][2] + wf.pts[2][2]) / 3;
+        scene.push({
+          depth: depthPt(fcX, fcY, fcZ, 2),
+          draw: () => {
+            poly(rctx, wf.pts.map(v => proj(v[0], v[1], v[2])), wf.col, 'rgba(255,255,255,0.8)', 0.9);
+          }
+        });
+      }
+      scene.push({
+        depth: depthPt(0, 0, 2.45, 2) + 0.4,
+        draw: () => {
+          const tp = proj(0, 0, 2.40);
+          rctx.fillStyle = '#e4bd68';
+          rctx.beginPath();
+          rctx.arc(tp.sx, tp.sy, 2.6 * safeScale, 0, Math.PI * 2);
+          rctx.fill();
+        }
+      });
+    } else if (ch.id === 2) {
+      // 02: 折木构筑 - grey plinth + twin lattice/timber towers + glowing cyan skybridge
+      const concretePal = { ...pal, top: '#e4e7ec', left: '#aeb5bf', right: '#7e8692' };
+      addBox(-1.28, 1.28, -0.82, 0.82, 0, 0.34, concretePal, 0);
+      addLatticeTower(-0.72, -0.10, 0.36, 0.34, 1.85, pal, 'timber', 1);
+      addLatticeTower(0.72, 0.10, 0.38, 0.34, 2.25, pal, 'gold', 1);
+      addGlassBox(-0.42, 0.42, -0.18, 0.18, 1.05, 1.35, 1);
+      addPyramid(-0.72, -0.10, 1.85, 2.38, 0.36, pal, 2, '#e4bd68');
+      addPyramid(0.72, 0.10, 2.25, 2.82, 0.38, pal, 2, '#e4bd68');
+    } else if (ch.id === 3) {
+      // 03: 月拱水岸 - charcoal podium + zen sand ripple deck + stair + champagne moon arch oculus
+      const blackPal = { ...pal, top: '#353c4a', left: '#2b313e', right: '#1e232e' };
+      const goldPal = { ...pal, top: '#f7de9c', left: '#e4bd68', right: '#b88d3a' };
+      addBox(-1.25, 1.25, -0.85, 0.85, 0, 0.28, blackPal, 0);
+      addBox(-1.08, 1.08, -0.72, 0.72, 0.28, 0.48, { ...pal, top: '#efe4cf', left: '#d4be96', right: '#a68d65' }, 0);
+      scene.push({
+        depth: depthPt(0, 0, 0.50, 0) + 0.25,
+        draw: () => {
+          const ctr = proj(-0.2, 0, 0.49);
+          rctx.save();
+          rctx.translate(ctr.sx, ctr.sy);
+          rctx.scale(1, 0.577);
+          rctx.strokeStyle = 'rgba(130, 108, 72, 0.38)';
+          rctx.lineWidth = 1.0;
+          for (const rr of [0.22, 0.38, 0.54]) {
+            rctx.beginPath();
+            rctx.ellipse(0, 0, mS * rr, mS * rr * 0.72, 0, 0, Math.PI * 2);
+            rctx.stroke();
+          }
+          rctx.restore();
+        }
+      });
+      addStairBlock(0.32, 0.98, -0.45, 0.18, 0.48, '-x', goldPal, 1);
+      for (const [px, py] of [[-0.85, -0.52], [0.85, -0.52], [-0.85, 0.52], [0.85, 0.52]]) {
+        addPillar(px, py, 0.48, 1.62, '#2d323e', 2.3, 1);
+      }
+      addBox(-1.05, 1.05, -0.68, 0.68, 1.56, 1.88, goldPal, 2);
+      scene.push({
+        depth: depthPt(0, 0, 1.92, 2) + 0.3,
+        draw: () => {
+          const ctr = proj(0, 0, 1.89);
+          rctx.save();
+          rctx.translate(ctr.sx, ctr.sy);
+          rctx.scale(1, 0.577);
+          rctx.beginPath();
+          rctx.arc(0, 0, mS * 0.38, 0, Math.PI * 2);
+          rctx.fillStyle = '#363b48';
+          rctx.fill();
+          rctx.strokeStyle = '#fff3cf';
+          rctx.lineWidth = 1.6;
+          rctx.stroke();
+          rctx.restore();
+        }
+      });
+    } else if (ch.id === 4) {
+      // 04: 云壳艺馆 - white gallery deck + inlaid gold butterfly keys + cyan glass core + billowing cloud dome
+      addBox(-1.25, 1.25, -0.88, 0.88, 0, 0.40, pal, 0);
+      addButterflyKey(-0.78, -0.45, 0.40, '#e4bd68', 0);
+      addButterflyKey(0.78, 0.45, 0.40, '#e4bd68', 0);
+      for (const [px, py] of [[-0.88, -0.56], [0.88, -0.56], [-0.88, 0.56], [0.88, 0.56]]) {
+        addPillar(px, py, 0.40, 1.62, pal.left, 2.0, 1);
+      }
+      addGlassCyl(0, 0, 0.44, 0.40, 1.58, 1);
+      addBox(-1.05, 1.05, -0.72, 0.72, 1.54, 1.76, pal, 2, { topCol: '#ffffff' });
+      scene.push({
+        depth: depthPt(0, 0, 2.05, 2) + 0.3,
+        draw: () => {
+          const cL = proj(-0.32, -0.1, 1.82);
+          const cR = proj(0.32, 0.1, 1.82);
+          rctx.save();
+          const lobes = cL.sx <= cR.sx
+            ? [[cR, mS * 0.62, pal.right], [cL, mS * 0.68, pal.left], [cL, mS * 0.60, '#ffffff']]
+            : [[cL, mS * 0.68, pal.left], [cR, mS * 0.62, pal.right], [cR, mS * 0.58, '#ffffff']];
+          for (const [cc, rad, shade] of lobes) {
+            rctx.beginPath();
+            rctx.ellipse(cc.sx, cc.sy - rad * 0.12, rad, rad * 0.68, 0, Math.PI, Math.PI * 2);
+            rctx.closePath();
+            rctx.fillStyle = shade;
+            rctx.fill();
+            rctx.strokeStyle = 'rgba(255,255,255,0.65)';
+            rctx.lineWidth = 0.8;
+            rctx.stroke();
+          }
+          rctx.restore();
+        }
+      });
+    } else if (ch.id === 5) {
+      // 05: 纪念碑迷宫 - Penrose stepped charcoal & stone blocks + pink arched niches + emerald pines + floating pink cube
+      const darkPal = { ...pal, top: '#3c394a', left: '#2e2b3a', right: '#1e1b29' };
+      addBox(-1.22, 1.22, -0.82, 0.82, 0, 0.38, darkPal, 0, { archSlot: '#231e2c', archTrim: '#f28fa3' });
+      addBox(-1.05, -0.15, -0.62, 0.62, 0.38, 1.48, pal, 1, { archSlot: '#231e2c', archTrim: '#f28fa3' });
+      addBox(0.15, 1.05, -0.62, 0.62, 0.38, 1.18, pal, 1, { archSlot: '#231e2c', archTrim: '#f28fa3' });
+      addStairBlock(-0.18, 0.28, -0.35, 0.35, 0.38, '-x', pal, 1);
+      // Twin emerald layered cypress trees
+      for (const [tx, ty, tz] of [[-0.65, -0.25, 1.48], [0.68, 0.25, 1.18]]) {
+        addBox(tx - 0.08, tx + 0.08, ty - 0.08, ty + 0.08, tz, tz + 0.25, { ...pal, left: '#3c2e28', right: '#261c18' }, 2);
+        const treePal = { ...pal, left: '#2ea859', right: '#1e783d' };
+        for (let k = 0; k < 3; k++) {
+          addPyramid(tx, ty, tz + 0.20 + k * 0.26, tz + 0.60 + k * 0.26, 0.28 - k * 0.05, treePal, 2);
+        }
+      }
+      // Floating glowing pink PETG crystal cube crown
+      const hoverZ = 1.85 + Math.sin(t * 2.8) * 0.10;
+      addBox(-0.22, 0.22, -0.22, 0.22, hoverZ, hoverZ + 0.44,
+        { top: 'rgba(255, 188, 206, 0.86)', left: 'rgba(244, 140, 168, 0.72)', right: 'rgba(216, 102, 134, 0.72)', edge: 'rgba(255,255,255,0.92)' }, 2);
+    } else if (ch.id === 6) {
+      // 06: 波浪台地 - stepped dovetail wave decks + emerald planters + glass courtyard + cantilevered square tower
+      addBox(-1.26, 1.26, -0.88, 0.88, 0, 0.32, pal, 0);
+      addBox(-1.12, 0.92, -0.72, 0.56, 0.32, 0.66, pal, 0, { topCol: '#ffffff' });
+      addBox(0.28, 0.95, -0.52, -0.15, 0.66, 0.80, { top: '#5ac47d', left: '#2ea859', right: '#1e783d' }, 0);
+      addGlassCyl(0.55, 0.32, 0.42, 0.32, 1.48, 1);
+      addBox(-0.92, -0.05, -0.58, 0.25, 0.66, 1.45, pal, 1);
+      addBox(-1.02, 0.06, -0.68, 0.35, 1.45, 2.25, pal, 2, { topCol: '#ffffff' });
+      scene.push({
+        depth: depthPt(-0.48, -0.16, 2.30, 2) + 0.3,
+        draw: () => {
+          const ctr = proj(-0.48, -0.16, 2.27);
+          rctx.save();
+          rctx.translate(ctr.sx, ctr.sy);
+          rctx.scale(1, 0.577);
+          rctx.beginPath();
+          rctx.arc(0, 0, mS * 0.26, 0, Math.PI * 2);
+          rctx.fillStyle = 'rgba(155, 224, 240, 0.55)';
+          rctx.fill();
+          rctx.strokeStyle = '#ffffff';
+          rctx.lineWidth = 1.4;
+          rctx.stroke();
+          rctx.restore();
+        }
+      });
+    } else if (ch.id === 7) {
+      // 07: 塔楼别墅 - ivory terraced villa plinth + indoor staircase + matte black mid-mass + twin gold-crown towers
+      const blkPal = { ...pal, top: '#2c303a', left: '#373b47', right: '#1e2129' };
+      const goldCap = { ...pal, top: '#f7de9c', left: '#d9b156', right: '#9f782b' };
+      addBox(-1.26, 1.26, -0.86, 0.86, 0, 0.34, pal, 0);
+      addStairBlock(-0.98, -0.22, 0.10, 0.66, 0.34, '+x', pal, 0);
+      addBox(-0.30, 1.05, -0.15, 0.72, 0.34, 0.92, blkPal, 1);
+      // Twin tall slender villa towers with dark vertical window slits + matte black collar + brushed gold roof
+      for (const [tx, ty, hTop] of [[-0.68, -0.35, 2.15], [0.68, -0.30, 2.48]]) {
+        addBox(tx - 0.36, tx + 0.36, ty - 0.36, ty + 0.36, 0.34, hTop * 0.78, pal, 1, { archSlot: '#1e222b', slotW: 0.11 });
+        addBox(tx - 0.38, tx + 0.38, ty - 0.38, ty + 0.38, hTop * 0.78, hTop * 0.89, blkPal, 2);
+        addBox(tx - 0.33, tx + 0.33, ty - 0.33, ty + 0.33, hTop * 0.89, hTop, goldCap, 2);
+        addPyramid(tx, ty, hTop, hTop + 0.36, 0.28, goldCap, 2);
+      }
+    } else {
+      // 08: 科技馆新馆 - 4-quadrant concrete podium + gold butterfly keys + 4-tier shell & cyan glass + skylight dome
+      const basePal = { ...pal, top: '#dcdfe4', left: '#aeb4be', right: '#7e8591' };
+      const glassPal = { top: '#bdebf7', left: '#8cd6eb', right: '#5eb6d1', edge: 'rgba(255,255,255,0.82)' };
+      for (const [qx, qy] of [[-0.64, -0.50], [0.64, -0.50], [-0.64, 0.50], [0.64, 0.50]]) {
+        addBox(qx - 0.58, qx + 0.58, qy - 0.44, qy + 0.44, 0, 0.32, basePal, 0);
+      }
+      addButterflyKey(0, -0.50, 0.32, '#e4bd68', 0);
+      addButterflyKey(0, 0.50, 0.32, '#e4bd68', 0);
+      // 4 terraced metallic shells + luminous cyan glass curtain bands
+      for (let k = 0; k < 4; k++) {
+        const z0 = 0.32 + k * 0.38;
+        const shrink = k * 0.15;
+        addBox(-1.05 + shrink, 1.05 - shrink, -0.78 + shrink * 0.72, 0.78 - shrink * 0.72, z0, z0 + 0.20, pal, 1);
+        if (k < 3) {
+          addBox(-0.96 + shrink, 0.96 - shrink, -0.70 + shrink * 0.72, 0.70 - shrink * 0.72, z0 + 0.20, z0 + 0.38, glassPal, 1);
+        }
+      }
+      // Crown dome + glowing cyan oval skylight
+      addBox(-0.56, 0.56, -0.40, 0.40, 1.84, 2.12, pal, 2, { topCol: '#ffffff' });
+      scene.push({
+        depth: depthPt(0, 0, 2.16, 2) + 0.3,
+        draw: () => {
+          const ctr = proj(0, 0, 2.14);
+          rctx.save();
+          rctx.translate(ctr.sx, ctr.sy);
+          rctx.scale(1, 0.577);
+          rctx.beginPath();
+          rctx.ellipse(0, 0, mS * 0.36, mS * 0.23, 0, 0, Math.PI * 2);
+          rctx.fillStyle = '#9fe3f5';
+          rctx.fill();
+          rctx.strokeStyle = '#ffffff';
+          rctx.lineWidth = 1.6;
+          rctx.stroke();
+          rctx.restore();
+        }
+      });
+    }
+
+    scene.sort((a, b) => a.depth - b.depth);
+    for (const item of scene) item.draw();
+
+    // 5. Celebratory burst particles & diamond confetti
+    for (let i = rewardState.particles.length - 1; i >= 0; i--) {
+      const p = rewardState.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        rewardState.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 120 * dt;
+      p.rot += dt * 4;
+      rctx.save();
+      rctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+      rctx.translate(p.x, p.y);
+      rctx.rotate(p.rot);
+      rctx.fillStyle = p.color;
+      if (p.diamond) {
+        rctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
+      } else {
+        rctx.beginPath();
+        rctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+        rctx.fill();
+      }
+      rctx.restore();
+    }
+
+    rctx.restore();
+  }
+
   function loop(ts) {
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
     update(dt);
     render();
+    if (rewardState.open) renderRewardModel(dt);
     requestAnimationFrame(loop);
   }
 
@@ -3491,6 +4283,7 @@
   const params = new URLSearchParams(window.location.search);
   const pv = params.get('preview');
   const solved = params.get('solved') === '1';
+  const showClear = params.get('clear') === '1';
   const pvCam = params.get('cam') !== null ? parseInt(params.get('cam'), 10) : null;
 
   if (pv && pv !== 'title') {
@@ -3500,8 +4293,15 @@
     titleOverlay.style.display = 'none';
     titleOverlay.classList.remove('active');
     hud.classList.remove('hidden');
-    state.mode = 'playing';
-    loadChapter(idx, solved, pvCam);
+    if (showClear) {
+      loadChapter(idx, true, pvCam);
+      state.mode = 'won';
+      state.stats = { steps: 12 + idx, rotations: 2 };
+      openClearModal(CHAPTERS[idx], String(1024 + idx * 111), true);
+    } else {
+      state.mode = 'playing';
+      loadChapter(idx, solved, pvCam);
+    }
   } else {
     loadChapter(1, true, 0); // Beautiful Chapter II Escher monument gently breathing behind Title Screen!
     titleOverlay.classList.add('active');
