@@ -508,7 +508,7 @@ def render_exhibition_card(matrix, url, out_path):
                 draw.rectangle([x0, y0, x0 + mod_px - 1, y0 + mod_px - 1], fill=(22, 24, 34))
 
     draw.text((600, 1500), "微信扫一扫 · 直接游玩", fill=(54, 44, 58), font=f_card_title, anchor="mm")
-    draw.text((600, 1554), "五重纪念碑谷风格视错觉建筑谜题", fill=(122, 106, 116), font=f_card_sub, anchor="mm")
+    draw.text((600, 1554), "八重纪念碑谷风格视错觉建筑谜题 · 八大建筑模型", fill=(122, 106, 116), font=f_card_sub, anchor="mm")
     draw.text((600, 1605), url, fill=(148, 128, 134), font=f_url, anchor="mm")
 
     draw.text((600, 1730), "HOSTED VIA GITHUB PAGES · ZERO-CDN WECHAT READY", fill=(214, 228, 232), font=f_url, anchor="mm")
