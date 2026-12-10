@@ -3302,7 +3302,7 @@
     return state.playerTileId === tileId;
   }
 
-  function stepTriggeredMechanismUpdate(ch) {
+  function stepTriggeredMechanismUpdate(ch, arrivedViaPortal = false) {
     // Check switches (supports switches on both static blocks and moving elevators!)
     const curId = state.playerTileId;
     const worldNow = buildWorld(ch, state.anim, state.logical);
@@ -3314,6 +3314,12 @@
       const p = worldNow.walkPos(curBlock);
       const scr = projectWorld(p.x, p.y, p.z);
       state.ripples.push({ sx: scr.sx, sy: scr.sy, t: 0, color: '#ffe38e' });
+    }
+    // Auto-traverse doorway portal upon walking onto it (without ping-ponging back)
+    if (!arrivedViaPortal && state.mode === 'playing' && state.walkQueue.length === 0 &&
+        curBlock && curBlock.type === 'portal' && curBlock.portalTo && worldNow.byId.has(curBlock.portalTo)) {
+      state.walkQueue.push({ id: curBlock.portalTo, optical: false, portal: true });
+      return;
     }
     // Check goal altar
     if (curId === ch.goalId && state.mode === 'playing') {
@@ -3559,6 +3565,15 @@
       // Ensure mechanisms are settled before pathfinding
       const world = buildWorld(ch, state.anim, state.logical);
       const startNode = state.walkSeg ? state.walkSeg.toId : state.playerTileId;
+      if (bestTile.id === startNode && !state.walkSeg) {
+        const curB = world.byId.get(startNode);
+        if (curB && curB.type === 'portal' && curB.portalTo && world.byId.has(curB.portalTo)) {
+          AudioEngine.click();
+          state.walkQueue = [{ id: curB.portalTo, optical: false, portal: true }];
+          state.ripples.push({ sx: bestTile.sx, sy: bestTile.sy, t: 0, color: '#ffffff' });
+        }
+        return;
+      }
       const path = findPath(world.adj, startNode, bestTile.id);
       if (path && path.length > 0) {
         AudioEngine.click();
@@ -3663,9 +3678,10 @@
       if (state.walkSeg) {
         state.walkSeg.t += dt / state.walkSeg.dur;
         if (state.walkSeg.t >= 1) {
+          const arrivedViaPortal = !!state.walkSeg.portal;
           state.playerTileId = state.walkSeg.toId;
           state.walkSeg = null;
-          stepTriggeredMechanismUpdate(ch);
+          stepTriggeredMechanismUpdate(ch, arrivedViaPortal);
         }
       }
     }
