@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal
 set "PROJ_DIR=%~dp0"
-set "DEFAULT_URL=https://cjci.github.io/monument-valley-game/"
+set "DEFAULT_URL=https://oldjiaci.github.io/monument-valley-game/"
 
 echo ========================================================
 echo   穹谷 · 微信扫码二维码更新工具

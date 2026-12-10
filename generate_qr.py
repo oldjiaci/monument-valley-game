@@ -10,7 +10,7 @@ import sys
 import math
 from PIL import Image, ImageDraw, ImageFont
 
-DEFAULT_URL = "https://cjci.github.io/monument-valley-game/"
+DEFAULT_URL = "https://oldjiaci.github.io/monument-valley-game/"
 
 # =============================================================================
 # Pure-Python ISO/IEC 18004 QR Encoder (ECC-H, Versions 1..10, Byte Mode)

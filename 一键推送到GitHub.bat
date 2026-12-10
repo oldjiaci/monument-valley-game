@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-set "DEFAULT_REPO=https://github.com/cjci/monument-valley-game.git"
+set "DEFAULT_REPO=https://github.com/oldjiaci/monument-valley-game.git"
 
 echo ========================================================
 echo   穹谷 · 一键推送至 GitHub 并发布 GitHub Pages
