@@ -815,8 +815,8 @@
       en: 'FOLDED WINGS',
       initialCam: 0,
       previewCam: 1,
-      hint: '踩亮南侧踏板降下东翼折檐展廊，旋回石桥走上展廊高台，再滑动旋转视角 90° 拼接金色错视台登顶。',
-      guide: '展品 01 · 玉石白折翼穹顶 × 透明 PETG 幕墙 · 旋转视角寻路',
+      hint: '踩亮南侧踏板降下东翼折檐展廊，旋回石桥走上高台，旋转视角 90° 跨过金色错视桥，再乘空中透明滑碑飞渡登顶。',
+      guide: '展品 01 · 玉石白折翼穹顶 × 透明 PETG 幕墙 · 旋转拼桥与滑碑飞渡',
       palette: {
         skyTop: '#3e6282',
         skyMid: '#7ea4be',
@@ -836,14 +836,20 @@
       startId: 'c1_start',
       goalId: 'c1_altar',
       staticBlocks: [
-        { id: 'c1_p_s0', x: -2, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c1_p_s1', x: 0, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c1_p_sw', x: 3, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c1_wing_p', x: -3, y: -2, z: -1, h: 2, type: 'pillar', walkable: false },
+        { id: 'c1_wt0', x: -2, y: 0, z: -4, h: 1.5, rx: 1.15, ry: 0.85, type: 'waterTerrace', walkable: false },
+        { id: 'c1_wt1', x: 6, y: -2, z: -4, h: 1.5, rx: 1.05, ry: 0.95, type: 'waterTerrace', walkable: false },
+        { id: 'c1_p_s0', x: -2, y: 0, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c1_p_s1', x: 0, y: 0, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c1_p_sw', x: 3, y: 3, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c1_col0', x: 0, y: -2, z: -2, h: 3.4, axis: 'x', type: 'colonnade', walkable: false },
+        { id: 'c1_wing_p', x: -3, y: -2, z: -2, h: 3.0, type: 'pillar', walkable: false },
         { id: 'c1_wing_l', x: -3, y: -2, z: 1, h: 2.3, type: 'wingCanopy', walkable: false },
-        { id: 'c1_gl_w', x: -1, y: -1, z: 0.2, h: 1.25, rx: 0.44, ry: 0.12, type: 'glassPanel', walkable: false },
-        { id: 'c1_tw_r', x: 4, y: -7, z: 1, h: 3.0, type: 'pillar', walkable: false },
-        { id: 'c1_wing_r', x: 4, y: -7, z: 4, h: 2.1, type: 'wingCanopy', walkable: false },
+        { id: 'c1_gl_w', x: -1, y: -1, z: 0.2, h: 1.35, rx: 0.44, ry: 0.12, type: 'glassPanel', walkable: false },
+        { id: 'c1_tw_r', x: 4, y: -6, z: -1, h: 5.0, type: 'pillar', walkable: false },
+        { id: 'c1_cant1', x: 4, y: -6, z: 3.6, h: 0.4, rx: 0.85, ry: 0.65, type: 'cantilever', walkable: false },
+        { id: 'c1_wing_r', x: 4, y: -6, z: 4.0, h: 2.2, type: 'wingCanopy', walkable: false },
+        { id: 'c1_wing_hi_p', x: 10, y: -15, z: 1, h: 4.0, type: 'pillar', walkable: false },
+        { id: 'c1_wing_hi', x: 10, y: -15, z: 5.0, h: 2.4, type: 'wingCanopy', walkable: false },
 
         { id: 'c1_start', x: -2, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true },
         { id: 'c1_w1', x: -1, y: 0, z: 0, h: 1, type: 'block', walkable: true },
@@ -853,11 +859,17 @@
 
         { id: 'c1_sw1', x: 3, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
 
-        { id: 'c1_hi_p', x: 8, y: -7, z: -1, h: 4, type: 'pillar', walkable: false },
-        { id: 'c1_hi_p2', x: 6, y: -7, z: -1, h: 5, type: 'pillar', walkable: false },
+        { id: 'c1_hi_p', x: 8, y: -7, z: -1, h: 4, type: 'pendant', walkable: false },
+        { id: 'c1_hi_p2', x: 8, y: -9, z: 0, h: 4, type: 'pillar', walkable: false },
         { id: 'c1_opt_in', x: 8, y: -7, z: 3, h: 1, type: 'block', walkable: true, goldTrim: true },
-        { id: 'c1_hi_st', x: 7, y: -7, z: 3, h: 1, type: 'stair', dir: '-x', walkable: true },
-        { id: 'c1_altar', x: 6, y: -7, z: 4, h: 1, type: 'altar', walkable: true }
+        { id: 'c1_hi_st', x: 8, y: -8, z: 3, h: 1, type: 'stair', dir: '-y', walkable: true },
+        { id: 'c1_hi_land0', x: 8, y: -9, z: 4, h: 1, type: 'block', walkable: true },
+
+        { id: 'c1_hi_p3', x: 8, y: -13, z: 0, h: 4, type: 'pendant', walkable: false },
+        { id: 'c1_hi_p4', x: 8, y: -15, z: 0, h: 5, type: 'pillar', walkable: false },
+        { id: 'c1_hi_land', x: 8, y: -13, z: 4, h: 1, type: 'block', walkable: true },
+        { id: 'c1_hi_st2', x: 8, y: -14, z: 4, h: 1, type: 'stair', dir: '-y', walkable: true },
+        { id: 'c1_altar', x: 8, y: -15, z: 5, h: 1, type: 'altar', walkable: true, arch: true }
       ],
       cranks: [
         {
@@ -874,7 +886,23 @@
           ]
         }
       ],
-      sliders: [],
+      sliders: [
+        {
+          id: 'totem1',
+          axis: 'y',
+          baseX: 8,
+          baseY: -10,
+          baseZ: 4,
+          minStep: -2,
+          maxStep: 0,
+          initialStep: 0,
+          previewStep: -2,
+          rideable: true,
+          blocks: [
+            { id: 'c1_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 3.2, type: 'totem', walkable: true, pal: { top: '#bdebf7', left: '#82cde2', right: '#539fb8' } }
+          ]
+        }
+      ],
       elevators: [
         {
           id: 'elev1',
@@ -911,8 +939,8 @@
       en: 'TIMBER LATTICE',
       initialCam: 1,
       previewCam: 0,
-      hint: '沿灰色混凝土台基踩下南侧金色机关升起东翼木构塔楼，再旋转视角切回正面，跨过金色格网错视台登顶。',
-      guide: '展品 02 · 灰混凝土基座 × 金色菱格网与木格栅 · 转动视角连通',
+      hint: '先走至南端踩亮金色机关，再旋回转轮将桥臂转向东翼，登上木构滑碑向南滑行，最后旋转至正面跨过金色错视台登顶！',
+      guide: '展品 02 · 灰混凝土基座 × 金色菱格网与木格栅 · 旋桥渡碑连通',
       palette: {
         skyTop: '#56697a',
         skyMid: '#98a6b0',
@@ -932,48 +960,79 @@
       startId: 'c2_start',
       goalId: 'c2_altar',
       staticBlocks: [
-        { id: 'c2_p0', x: -2, y: 0, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
-        { id: 'c2_p1', x: 0, y: 3, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
-        { id: 'c2_p2', x: 1, y: 0, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
-        { id: 'c2_tw1', x: -3, y: -3, z: -1, h: 3.4, type: 'goldLattice', walkable: false },
-        { id: 'c2_tw1_sp', x: -3, y: -3, z: 2.4, h: 1.2, type: 'spire', walkable: false },
-        { id: 'c2_gl_rail', x: 1, y: 1.1, z: 0.1, h: 0.9, rx: 0.12, ry: 0.42, type: 'glassPanel', walkable: false },
-        { id: 'c2_tw2', x: 5, y: -4, z: 0, h: 3.8, type: 'goldLattice', style: 'timber', walkable: false },
-        { id: 'c2_tw2_sp', x: 5, y: -4, z: 3.8, h: 1.3, type: 'spire', walkable: false },
+        { id: 'c2_wt0', x: -1, y: 0, z: -4, h: 1.4, rx: 1.25, ry: 0.85, type: 'waterTerrace', walkable: false, pal: { top: '#b8bab4', left: '#949690', right: '#6f716c' } },
+        { id: 'c2_p0', x: -2, y: 0, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
+        { id: 'c2_p1', x: 0, y: 3, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
+        { id: 'c2_p2', x: 3, y: 0, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
+        { id: 'c2_col0', x: -1, y: -2, z: -2, h: 3.4, axis: 'x', type: 'colonnade', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
+        { id: 'c2_tw1', x: -3, y: -3, z: -2, h: 4.2, type: 'goldLattice', walkable: false },
+        { id: 'c2_tw1_sp', x: -3, y: -3, z: 2.2, h: 1.3, type: 'spire', walkable: false },
+        { id: 'c2_gl_rail', x: 1.5, y: 1.1, z: 0.1, h: 0.95, rx: 0.44, ry: 0.12, type: 'glassPanel', walkable: false },
+        { id: 'c2_tw2', x: 6, y: -3, z: -1, h: 4.6, type: 'goldLattice', style: 'timber', walkable: false },
+        { id: 'c2_tw2_sp', x: 6, y: -3, z: 3.6, h: 1.4, type: 'spire', walkable: false },
+        { id: 'c2_tw3', x: 11, y: 1, z: 0, h: 5.0, type: 'goldLattice', walkable: false },
+        { id: 'c2_tw3_sp', x: 11, y: 1, z: 5.0, h: 1.4, type: 'spire', walkable: false },
 
         { id: 'c2_start', x: -2, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true, pal: { top: '#ecebe6', left: '#b5b6b0', right: '#8c8e88' } },
         { id: 'c2_w1', x: -1, y: 0, z: 0, h: 1, type: 'block', walkable: true, pal: { top: '#ecebe6', left: '#b5b6b0', right: '#8c8e88' } },
-        { id: 'c2_w2', x: 0, y: 0, z: 0, h: 1, type: 'block', walkable: true, deco: 'archRight' },
-        { id: 'c2_w3', x: 1, y: 0, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
 
-        { id: 'c2_s1', x: 0, y: 1, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c2_s2', x: 0, y: 2, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c2_sw1', x: 0, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+        { id: 'c2_sw1', x: 0, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
+        { id: 'c2_east', x: 3, y: 0, z: 0, h: 1, type: 'block', walkable: true }
       ],
-      cranks: [],
-      sliders: [],
+      cranks: [
+        {
+          id: 'crank1',
+          pivot: { x: 0, y: 0, z: 0 },
+          pivotWalkable: true,
+          pivotId: 'c2_piv1',
+          initialState: 0,
+          previewState: 1,
+          stateAngles: [0, -90],
+          arms: [
+            { id: 'c2_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true },
+            { id: 'c2_arm2', dx: 0, dy: 2, dz: 0, type: 'block', walkable: true }
+          ]
+        }
+      ],
+      sliders: [
+        {
+          id: 'totem1',
+          axis: 'y',
+          baseX: 4,
+          baseY: 0,
+          baseZ: 0,
+          minStep: 0,
+          maxStep: 2,
+          initialStep: 0,
+          previewStep: 2,
+          rideable: true,
+          blocks: [
+            { id: 'c2_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 3.0, type: 'totem', walkable: true, goldTrim: true }
+          ]
+        }
+      ],
       elevators: [
         {
           id: 'elev1',
           triggeredBy: 'sw1',
-          dzActive: 1,
+          dzActive: 2,
           blocks: [
-            { id: 'c2_ep1', x: 4, y: 2, z: -2, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
-            { id: 'c2_opt_out', x: 4, y: 2, z: 1, h: 1, type: 'block', walkable: true, goldTrim: true },
-            { id: 'c2_e1', x: 5, y: 2, z: 1, h: 1, type: 'block', walkable: true },
-            { id: 'c2_st1', x: 6, y: 2, z: 1, h: 1, type: 'stair', dir: '+x', walkable: true },
-            { id: 'c2_mid', x: 7, y: 2, z: 2, h: 1, type: 'block', walkable: true, pal: { top: '#e4bd68' } },
-            { id: 'c2_altar', x: 8, y: 2, z: 2, h: 1, type: 'altar', walkable: true }
+            { id: 'c2_ep1', x: 7, y: 4, z: -2, h: 2, type: 'pendant', walkable: false, pal: { left: '#a6a8a1', right: '#7e807a' } },
+            { id: 'c2_opt_in', x: 7, y: 4, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c2_e1', x: 8, y: 4, z: 0, h: 1, type: 'block', walkable: true },
+            { id: 'c2_st1', x: 9, y: 4, z: 0, h: 1, type: 'stair', dir: '+x', walkable: true },
+            { id: 'c2_mid', x: 10, y: 4, z: 1, h: 1, type: 'block', walkable: true, pal: { top: '#e4bd68' } },
+            { id: 'c2_altar', x: 11, y: 4, z: 1, h: 1, type: 'altar', walkable: true, arch: true }
           ]
         }
       ],
       opticalLinks: [
         {
           id: 'opt_c2',
-          fromId: 'c2_w3',
-          toId: 'c2_opt_out',
+          fromId: 'c2_totem_top',
+          toId: 'c2_opt_in',
           requiredCam: 0,
-          condition: (st) => st.cam === 0 && st.elevs.elev1 === 1
+          condition: (st) => st.cam === 0 && st.sliders.totem1 === 2 && st.elevs.elev1 === 1
         }
       ]
     },
@@ -988,8 +1047,8 @@
       en: 'MOON ARCH',
       initialCam: 1,
       previewCam: 0,
-      hint: '先去南水岸踩亮金色机关升起月拱殿堂，再乘金色方尖碑滑向东侧，旋转视角切回正面踏过光桥登坛！',
-      guide: '展品 03 · 耙沙纹台地 × 黑色基座 × 香槟金月拱壳 · 滑碑转角',
+      hint: '踏下南岸机关升起月拱中殿，旋开折门臂接驳金色方尖碑滑向东侧，切回正面跨过光桥穿过拱门登上高台圣坛！',
+      guide: '展品 03 · 耙沙纹台地 × 黑色基座 × 香槟金月拱壳 · 旋臂滑碑穿门',
       palette: {
         skyTop: '#8f5d56',
         skyMid: '#ca9c83',
@@ -1009,23 +1068,43 @@
       startId: 'c3_start',
       goalId: 'c3_altar',
       staticBlocks: [
-        { id: 'c3_p0', x: -2, y: 2, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c3_p1', x: 0, y: 4, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c3_p2', x: 1, y: 2, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c3_dec1_p', x: 1, y: -2, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
+        { id: 'c3_wt0', x: -1, y: 2, z: -4, h: 1.5, rx: 1.25, ry: 0.9, type: 'waterTerrace', walkable: false, pal: { top: '#3c4250', left: '#2b303a', right: '#1d2028' } },
+        { id: 'c3_p0', x: -2, y: 2, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c3_p1', x: 0, y: 4, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c3_col0', x: -1, y: 0, z: -2, h: 3.4, axis: 'x', type: 'colonnade', walkable: false, pal: { left: '#363b47', right: '#1e2128' } },
+        { id: 'c3_dec1_p', x: 1, y: -2, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
         { id: 'c3_dec1', x: 1, y: -2, z: 0, h: 2.3, type: 'moonArch', walkable: false },
-        { id: 'c3_dec2_p', x: 11, y: 1, z: -1, h: 2.5, type: 'pillar', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
-        { id: 'c3_dec2', x: 11, y: 1, z: 1.5, h: 2.4, type: 'moonArch', walkable: false },
-        { id: 'c3_gl1', x: -0.5, y: 1.1, z: 0.1, h: 0.75, rx: 0.44, ry: 0.10, type: 'glassPanel', walkable: false },
+        { id: 'c3_dec2_p', x: 7, y: 0, z: -2, h: 3.5, type: 'pillar', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
+        { id: 'c3_dec2', x: 7, y: 0, z: 1.5, h: 2.4, type: 'moonArch', walkable: false },
+        { id: 'c3_gl1', x: -0.5, y: 1.1, z: 0.1, h: 0.85, rx: 0.44, ry: 0.10, type: 'glassPanel', walkable: false },
 
         { id: 'c3_start', x: -2, y: 2, z: 0, h: 1, type: 'block', walkable: true, arch: true, deco: 'zenRipples', pal: { top: '#d2d3ce', left: '#a7a8a2', right: '#80827d' } },
         { id: 'c3_w1', x: -1, y: 2, z: 0, h: 1, type: 'block', walkable: true, deco: 'zenRipples', pal: { top: '#d2d3ce', left: '#a7a8a2', right: '#80827d' } },
-        { id: 'c3_w2', x: 0, y: 2, z: 0, h: 1, type: 'block', walkable: true, pal: { top: '#3a3f4b', left: '#2c303a', right: '#1e2128' } },
-        { id: 'c3_w3', x: 1, y: 2, z: 0, h: 1, type: 'block', walkable: true, pal: { top: '#3a3f4b', left: '#2c303a', right: '#1e2128' } },
-        { id: 'c3_s1', x: 0, y: 3, z: 0, h: 1, type: 'block', walkable: true, pal: { top: '#f4d996', left: '#dfc076', right: '#b28f42' } },
-        { id: 'c3_sw1', x: 0, y: 4, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true }
+        { id: 'c3_sw1', x: 0, y: 4, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
+
+        // Upper Moon-Arch Sky Sanctum (teleport from c3_doorA)
+        { id: 'c3_hi_p0', x: 11, y: -1, z: -1, h: 5, type: 'pillar', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
+        { id: 'c3_hi_p1', x: 9, y: -1, z: -1, h: 6, type: 'pillar', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
+        { id: 'c3_cant', x: 10, y: -3, z: 4.2, h: 0.4, rx: 1.1, ry: 0.65, type: 'cantilever', walkable: false, pal: { top: '#f7de9c', left: '#e4bd68', right: '#b28b3b' } },
+        { id: 'c3_dec3', x: 10, y: -3, z: 4.6, h: 2.2, type: 'moonArch', walkable: false },
+        { id: 'c3_doorB', x: 11, y: -1, z: 4, h: 1, type: 'portal', portalTo: 'c3_doorA', portalFace: '-y', walkable: true, pal: { top: '#3a3f4b', left: '#2c303a', right: '#1e2128' } },
+        { id: 'c3_hi_st', x: 10, y: -1, z: 4, h: 1, type: 'stair', dir: '-x', walkable: true, pal: { top: '#f4d996', left: '#dfc076', right: '#b28f42' } },
+        { id: 'c3_altar', x: 9, y: -1, z: 5, h: 1, type: 'altar', walkable: true, arch: true }
       ],
-      cranks: [],
+      cranks: [
+        {
+          id: 'crank1',
+          pivot: { x: 0, y: 2, z: 0 },
+          pivotWalkable: true,
+          pivotId: 'c3_piv1',
+          initialState: 0,
+          previewState: 1,
+          stateAngles: [0, -90],
+          arms: [
+            { id: 'c3_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true, pal: { top: '#3a3f4b', left: '#2c303a', right: '#1e2128' } }
+          ]
+        }
+      ],
       sliders: [
         {
           id: 'totem1',
@@ -1039,7 +1118,7 @@
           previewStep: 4,
           rideable: true,
           blocks: [
-            { id: 'c3_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.8, type: 'totem', walkable: true, goldTrim: true, pal: { top: '#f8e1a6', left: '#e4bd68', right: '#b08734' } }
+            { id: 'c3_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 3.0, type: 'totem', walkable: true, goldTrim: true, pal: { top: '#f8e1a6', left: '#e4bd68', right: '#b08734' } }
           ]
         }
       ],
@@ -1049,12 +1128,11 @@
           triggeredBy: 'sw1',
           dzActive: 2,
           blocks: [
-            { id: 'c3_plumb', x: 8, y: 4, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
+            { id: 'c3_plumb', x: 8, y: 4, z: -2, h: 2, type: 'pendant', walkable: false, pal: { left: '#343844', right: '#1e2128' } },
             { id: 'c3_opt_in', x: 8, y: 4, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
             { id: 'c3_e1', x: 9, y: 4, z: 0, h: 1, type: 'block', walkable: true, pal: { top: '#f4d996', left: '#dfc076', right: '#b28f42' } },
             { id: 'c3_st1', x: 10, y: 4, z: 0, h: 1, type: 'stair', dir: '+x', walkable: true, pal: { top: '#f4d996', left: '#dfc076', right: '#b28f42' } },
-            { id: 'c3_e2', x: 11, y: 4, z: 1, h: 1, type: 'block', walkable: true, pal: { top: '#f4d996', left: '#dfc076', right: '#b28f42' } },
-            { id: 'c3_altar', x: 12, y: 4, z: 1, h: 1, type: 'altar', walkable: true }
+            { id: 'c3_doorA', x: 11, y: 4, z: 1, h: 1, type: 'portal', portalTo: 'c3_doorB', portalFace: '-y', walkable: true, pal: { top: '#f4d996', left: '#dfc076', right: '#b28f42' } }
           ]
         }
       ],
@@ -1078,9 +1156,9 @@
       name: '云壳艺馆',
       en: 'CLOUD SHELL',
       initialCam: 3,
-      previewCam: 0,
-      hint: '踏过蝴蝶键广场点亮北台机关升起云壳夹层，再转回石桥乘透明方尖碑滑向南端，旋转至正面跨入云壳！',
-      guide: '展品 04 · 双曲面云壳顶 × 蝴蝶定位键 × 透明玻璃筒',
+      previewCam: 1,
+      hint: '点亮北台机关并转回石桥乘透明方尖碑南滑，转至正面 0° 跨入云壳中层踩下第二机关；再旋至 90° 侧视角接驳云端圣坛！',
+      guide: '展品 04 · 双曲面云壳顶 × 蝴蝶定位键 × 双重视角升阶',
       palette: {
         skyTop: '#2c5468',
         skyMid: '#6ea2b4',
@@ -1100,14 +1178,19 @@
       startId: 'c4_start',
       goalId: 'c4_altar',
       staticBlocks: [
-        { id: 'c4_p0', x: -2, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c4_p1', x: 2, y: -3, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c4_p2', x: 4, y: 1, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c4_dec_tp', x: -2, y: -3, z: -1, h: 2, type: 'pillar', walkable: false },
+        { id: 'c4_wt0', x: -1, y: 0, z: -4, h: 1.4, rx: 1.25, ry: 0.85, type: 'waterTerrace', walkable: false },
+        { id: 'c4_p0', x: -2, y: 0, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c4_p1', x: 2, y: -3, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c4_p2', x: 4, y: 1, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c4_col0', x: 0, y: 2, z: -2, h: 3.2, axis: 'x', type: 'colonnade', walkable: false },
+        { id: 'c4_dec_tp', x: -2, y: -3, z: -2, h: 3, type: 'pillar', walkable: false },
         { id: 'c4_dec_t', x: -2, y: -3, z: 1, h: 2.5, type: 'cloudDome', walkable: false },
         { id: 'c4_dec_cyl', x: -2, y: -3, z: 0.2, h: 1.5, rad: 0.36, type: 'glassCyl', walkable: false },
-        { id: 'c4_dec_t2p', x: 9, y: 3, z: 0, h: 1.8, type: 'pillar', walkable: false },
-        { id: 'c4_dec_t2', x: 9, y: 3, z: 1.8, h: 2.3, type: 'cloudDome', walkable: false },
+        { id: 'c4_dec_t2p', x: 9, y: 3, z: -1, h: 3.0, type: 'pillar', walkable: false },
+        { id: 'c4_dec_t2', x: 9, y: 3, z: 2.0, h: 2.4, type: 'cloudDome', walkable: false },
+        { id: 'c4_dec_t3p', x: 18, y: 1, z: 1, h: 3.6, type: 'pillar', walkable: false },
+        { id: 'c4_dec_t3', x: 18, y: 1, z: 4.6, h: 2.5, type: 'cloudDome', walkable: false },
+        { id: 'c4_dec_cyl3', x: 18, y: 1, z: 3.2, h: 1.6, rad: 0.38, type: 'glassCyl', walkable: false },
 
         { id: 'c4_start', x: -2, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true, deco: 'butterflyKey', keyDir: 'x' },
         { id: 'c4_w1', x: -1, y: 0, z: 0, h: 1, type: 'block', walkable: true },
@@ -1147,7 +1230,7 @@
           previewStep: 2,
           rideable: true,
           blocks: [
-            { id: 'c4_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.6, type: 'totem', walkable: true, goldTrim: true }
+            { id: 'c4_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.8, type: 'totem', walkable: true, goldTrim: true }
           ]
         }
       ],
@@ -1157,11 +1240,25 @@
           triggeredBy: 'sw1',
           dzActive: 2,
           blocks: [
-            { id: 'c4_plumb', x: 7, y: 6, z: -2, h: 2, type: 'pillar', walkable: false },
+            { id: 'c4_plumb', x: 7, y: 6, z: -2, h: 2, type: 'pendant', walkable: false },
             { id: 'c4_opt_in', x: 7, y: 6, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
             { id: 'c4_e1', x: 8, y: 6, z: 0, h: 1, type: 'block', walkable: true },
             { id: 'c4_st1', x: 9, y: 6, z: 0, h: 1, type: 'stair', dir: '+x', walkable: true },
-            { id: 'c4_altar', x: 10, y: 6, z: 1, h: 1, type: 'altar', walkable: true }
+            { id: 'c4_e1b', x: 10, y: 6, z: 1, h: 1, type: 'block', walkable: true },
+            { id: 'c4_e1c', x: 11, y: 6, z: 1, h: 1, type: 'block', walkable: true, deco: 'butterflyKey', keyDir: 'x' },
+            { id: 'c4_sw2', x: 12, y: 6, z: 1, h: 1, type: 'switch', switchId: 'sw2', walkable: true, goldTrim: true }
+          ]
+        },
+        {
+          id: 'elev2',
+          triggeredBy: 'sw2',
+          dzActive: 3,
+          blocks: [
+            { id: 'c4_plumb2', x: 14, y: 3, z: 0, h: 2, type: 'pendant', walkable: false },
+            { id: 'c4_opt2_in', x: 14, y: 3, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c4_e2_1', x: 15, y: 3, z: 2, h: 1, type: 'block', walkable: true, deco: 'butterflyKey', keyDir: 'x' },
+            { id: 'c4_st2', x: 16, y: 3, z: 2, h: 1, type: 'stair', dir: '+x', walkable: true },
+            { id: 'c4_altar', x: 17, y: 3, z: 3, h: 1, type: 'altar', walkable: true, arch: true }
           ]
         }
       ],
@@ -1172,6 +1269,13 @@
           toId: 'c4_opt_in',
           requiredCam: 0,
           condition: (st) => st.cam === 0 && st.sliders.totem1 === 2 && st.elevs.elev1 === 1
+        },
+        {
+          id: 'opt_c4b',
+          fromId: 'c4_sw2',
+          toId: 'c4_opt2_in',
+          requiredCam: 1,
+          condition: (st) => st.cam === 1 && st.elevs.elev1 === 1 && st.elevs.elev2 === 1
         }
       ]
     },
@@ -1208,13 +1312,19 @@
       startId: 'c5_start',
       goalId: 'c5_altar',
       staticBlocks: [
-        { id: 'c5_p0', x: -2, y: 0, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#343640', right: '#1e2028' } },
-        { id: 'c5_p1', x: 3, y: 5, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#343640', right: '#1e2028' } },
-        { id: 'c5_p2', x: 4, y: -1, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#343640', right: '#1e2028' } },
-        { id: 'c5_dec1', x: -2, y: -3, z: -1, h: 3.6, type: 'tower', walkable: false, deco: 'pinkArch' },
+        { id: 'c5_wt0', x: -1, y: 0, z: -4, h: 1.4, rx: 1.25, ry: 0.85, type: 'waterTerrace', walkable: false, pal: { top: '#3a3c48', left: '#272934', right: '#1a1b24' } },
+        { id: 'c5_p0', x: -2, y: 0, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#343640', right: '#1e2028' } },
+        { id: 'c5_p1', x: 3, y: 5, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#343640', right: '#1e2028' } },
+        { id: 'c5_p2', x: 4, y: -1, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#343640', right: '#1e2028' } },
+        { id: 'c5_col0', x: 0, y: -2, z: -2, h: 3.4, axis: 'x', type: 'colonnade', walkable: false, deco: 'pinkArch' },
+        { id: 'c5_dec1', x: -2, y: -3, z: -2, h: 4.6, type: 'tower', walkable: false, deco: 'pinkArch' },
         { id: 'c5_dec1_tr', x: -2, y: -3, z: 2.6, h: 1.5, type: 'cypress', walkable: false },
-        { id: 'c5_dec2', x: 4, y: -8, z: 1, h: 3.4, type: 'tower', walkable: false, deco: 'pinkArch' },
+        { id: 'c5_dec2', x: 4, y: -8, z: 0, h: 4.4, type: 'tower', walkable: false, deco: 'pinkArch' },
         { id: 'c5_dec2_tr', x: 4, y: -8, z: 4.4, h: 1.5, type: 'cypress', walkable: false },
+        { id: 'c5_dec3', x: -3, y: 4, z: -1, h: 3.0, type: 'tower', walkable: false, deco: 'pinkArch' },
+        { id: 'c5_dec3_tr', x: -3, y: 4, z: 2.0, h: 1.4, type: 'cypress', walkable: false },
+        { id: 'c5_dec4', x: 8, y: 2, z: 0, h: 3.4, type: 'tower', walkable: false, deco: 'pinkArch' },
+        { id: 'c5_dec4_tr', x: 8, y: 2, z: 3.4, h: 1.4, type: 'cypress', walkable: false },
 
         { id: 'c5_start', x: -2, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true, pal: { top: '#3c3e4a', left: '#282a34', right: '#1a1b22' } },
         { id: 'c5_w1', x: -1, y: 0, z: 0, h: 1, type: 'block', walkable: true, deco: 'pinkArch' },
@@ -1237,7 +1347,7 @@
           initialStep: 0,
           rideable: true,
           blocks: [
-            { id: 'c5_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.8, type: 'totem', walkable: true, pal: { top: '#3c3e4a', left: '#2a2c36', right: '#1e2028' } }
+            { id: 'c5_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 3.0, type: 'totem', walkable: true, pal: { top: '#3c3e4a', left: '#2a2c36', right: '#1e2028' } }
           ]
         }
       ],
@@ -1261,7 +1371,7 @@
           triggeredBy: 'sw1',
           dzActive: 2,
           blocks: [
-            { id: 'c5_plumb', x: 6, y: -5, z: -2, h: 2, type: 'pillar', walkable: false },
+            { id: 'c5_plumb', x: 6, y: -5, z: -2, h: 2, type: 'pendant', walkable: false },
             { id: 'c5_opt_in', x: 6, y: -5, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
             { id: 'c5_e1', x: 6, y: -6, z: 0, h: 1, type: 'block', walkable: true, deco: 'pinkArch' },
             { id: 'c5_st1', x: 6, y: -7, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
@@ -1290,8 +1400,8 @@
       en: 'WAVE TERRACE',
       initialCam: 2,
       previewCam: 0,
-      hint: '先踩亮庭院花池机关抬升方塔高台，再走入拱门登上波浪屋面走廊；将视角转回正面，踏过金色波浪边界进入方塔！',
-      guide: '展品 06 · 燕尾台地 × 透明圆院 × 悬挑方塔 · 穿门寻路转正',
+      hint: '先向北踩亮花池机关抬升方塔高台，再转动旋臂通往拱门跃上波浪走廊；乘透明圆庭滑碑滑向东缘，将视角转正 0° 进入方塔圣坛！',
+      guide: '展品 06 · 燕尾台地 × 透明圆院 × 悬挑方塔 · 旋臂穿门与滑碑错视',
       palette: {
         skyTop: '#41697c',
         skyMid: '#8db4c4',
@@ -1311,53 +1421,79 @@
       startId: 'c6_start',
       goalId: 'c6_altar',
       staticBlocks: [
-        { id: 'c6_p0', x: -2, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c6_p1', x: 0, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c6_p2', x: 2, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c6_dec_wp', x: -4, y: 2, z: -1, h: 2, type: 'pillar', walkable: false },
-        { id: 'c6_dec_w', x: -4, y: 2, z: 1, h: 1.6, type: 'waveDeck', walkable: false },
-        { id: 'c6_dec_gc', x: -4, y: 2, z: 0.2, h: 1.2, rad: 0.44, type: 'glassCyl', walkable: false },
-        { id: 'c6_dec_stp', x: 5, y: 4, z: 0, h: 2, type: 'pillar', walkable: false },
-        { id: 'c6_dec_st', x: 5, y: 4, z: 2, h: 2.8, type: 'squareTower', walkable: false },
+        { id: 'c6_wt0', x: -1, y: 0, z: -4, h: 1.4, rx: 1.25, ry: 0.85, type: 'waterTerrace', walkable: false },
+        { id: 'c6_p0', x: -2, y: 0, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c6_p2', x: 2, y: 0, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c6_dec_wp', x: -5, y: 2, z: -2, h: 3, type: 'pillar', walkable: false },
+        { id: 'c6_cant0', x: -5, y: 2, z: 0.6, h: 0.4, rx: 1.0, ry: 0.65, type: 'cantilever', walkable: false },
+        { id: 'c6_dec_w', x: -5, y: 2, z: 1.0, h: 1.6, type: 'waveDeck', walkable: false },
+        { id: 'c6_dec_gc', x: -5, y: 2, z: 0.2, h: 1.2, rad: 0.44, type: 'glassCyl', walkable: false },
+        { id: 'c6_dec_stp', x: 7, y: 4, z: -1, h: 3, type: 'pillar', walkable: false },
+        { id: 'c6_dec_st', x: 7, y: 4, z: 2, h: 3.2, type: 'squareTower', walkable: false },
+        { id: 'c6_dec_stp2', x: -2, y: 8, z: 0, h: 2.5, type: 'pillar', walkable: false },
+        { id: 'c6_dec_st2', x: -2, y: 8, z: 2.5, h: 2.6, type: 'squareTower', walkable: false },
 
         { id: 'c6_start', x: -2, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true, pal: { top: '#ecece7', left: '#bebfb9', right: '#959792' } },
         { id: 'c6_w1', x: -1, y: 0, z: 0, h: 1, type: 'block', walkable: true, deco: 'planter', pal: { top: '#ecece7', left: '#bebfb9', right: '#959792' } },
-        { id: 'c6_w2', x: 0, y: 0, z: 0, h: 1, type: 'block', walkable: true },
-        { id: 'c6_w3', x: 1, y: 0, z: 0, h: 1, type: 'block', walkable: true, deco: 'planter', pal: { top: '#ecece7', left: '#bebfb9', right: '#959792' } },
         { id: 'c6_doorA', x: 2, y: 0, z: 0, h: 1, type: 'portal', portalTo: 'c6_doorB', portalFace: '-y', walkable: true },
-
-        { id: 'c6_s1', x: 0, y: -1, z: 0, h: 1, type: 'block', walkable: true },
         { id: 'c6_sw1', x: 0, y: -2, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
 
-        // Upper Wave Deck terrace (doorB -> edge at (-2,5,2) + (+3,+2,+2) = (1,7,4) in cam=0)
-        { id: 'c6_dp0', x: -3, y: 5, z: 0, h: 2, type: 'pillar', walkable: false },
-        { id: 'c6_dp1', x: -2, y: 5, z: 0, h: 2, type: 'pillar', walkable: false },
-        { id: 'c6_doorB', x: -3, y: 5, z: 2, h: 1, type: 'portal', portalTo: 'c6_doorA', portalFace: '-y', walkable: true },
-        { id: 'c6_w_edge', x: -2, y: 5, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true }
+        // Upper Wave Deck terrace
+        { id: 'c6_dp0', x: -3, y: 5, z: -1, h: 3, type: 'pillar', walkable: false },
+        { id: 'c6_doorB', x: -3, y: 5, z: 2, h: 1, type: 'portal', portalTo: 'c6_doorA', portalFace: '-y', walkable: true }
       ],
-      cranks: [],
-      sliders: [],
+      cranks: [
+        {
+          id: 'crank1',
+          pivot: { x: 0, y: 0, z: 0 },
+          pivotWalkable: true,
+          pivotId: 'c6_piv1',
+          initialState: 0,
+          previewState: 1,
+          stateAngles: [0, 90], // 0: dy=-1 (0,-1) -> sw1; 1: dx=+1 (1,0) -> doorA
+          arms: [
+            { id: 'c6_arm1', dx: 0, dy: -1, dz: 0, type: 'block', walkable: true, deco: 'planter' }
+          ]
+        }
+      ],
+      sliders: [
+        {
+          id: 'totem1',
+          axis: 'x',
+          baseX: -2,
+          baseY: 5,
+          baseZ: 2,
+          minStep: 0,
+          maxStep: 2,
+          initialStep: 0,
+          previewStep: 2,
+          rideable: true,
+          blocks: [
+            { id: 'c6_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 3.0, type: 'totem', walkable: true, goldTrim: true }
+          ]
+        }
+      ],
       elevators: [
         {
           id: 'elev1',
           triggeredBy: 'sw1',
           dzActive: 2,
           blocks: [
-            { id: 'c6_ep0', x: 1, y: 7, z: -1, h: 3, type: 'pillar', walkable: false },
-            { id: 'c6_opt_in', x: 1, y: 7, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
-            { id: 'c6_e1', x: 2, y: 7, z: 2, h: 1, type: 'block', walkable: true },
-            { id: 'c6_st1', x: 3, y: 7, z: 2, h: 1, type: 'stair', dir: '+x', walkable: true },
-            { id: 'c6_altar', x: 4, y: 7, z: 3, h: 1, type: 'altar', walkable: true }
+            { id: 'c6_ep0', x: 3, y: 7, z: 0, h: 2, type: 'pendant', walkable: false },
+            { id: 'c6_opt_in', x: 3, y: 7, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c6_e1', x: 4, y: 7, z: 2, h: 1, type: 'block', walkable: true, deco: 'planter' },
+            { id: 'c6_st1', x: 5, y: 7, z: 2, h: 1, type: 'stair', dir: '+x', walkable: true },
+            { id: 'c6_altar', x: 6, y: 7, z: 3, h: 1, type: 'altar', walkable: true, arch: true }
           ]
         }
       ],
       opticalLinks: [
         {
           id: 'opt_c6',
-          fromId: 'c6_w_edge',
+          fromId: 'c6_totem_top',
           toId: 'c6_opt_in',
           requiredCam: 0,
-          condition: (st) => st.cam === 0 && st.elevs.elev1 === 1
+          condition: (st) => st.cam === 0 && st.sliders.totem1 === 2 && st.elevs.elev1 === 1
         }
       ]
     },
@@ -1371,9 +1507,9 @@
       name: '塔楼别墅',
       en: 'TOWER VILLA',
       initialCam: 3,
-      previewCam: 1,
-      hint: '踩亮南院开关升起黑色屋面高廊，旋回石桥走上可移动方尖碑滑至北端，再转至 90° 侧视角跨上黑顶别墅圣坛！',
-      guide: '展品 07 · 象牙白室内楼梯 × 哑光黑屋面 × 金属金塔冠',
+      previewCam: 2,
+      hint: '点亮南院开关升起黑色屋面高廊，乘方尖碑北滑后转至 90° 跨上拱门穿入西塔阳台；再转至 180° 背面拼接金色冠顶圣坛！',
+      guide: '展品 07 · 象牙白室内楼梯 × 哑光黑屋面 × 金属金塔冠 · 双重穿门错视',
       palette: {
         skyTop: '#2e466b',
         skyMid: '#708cb0',
@@ -1393,19 +1529,27 @@
       startId: 'c7_start',
       goalId: 'c7_altar',
       staticBlocks: [
-        { id: 'c7_p0', x: -3, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c7_p1', x: 0, y: 3, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c7_p2', x: 3, y: 0, z: -2, h: 2, type: 'pillar', walkable: false },
-        { id: 'c7_vt_p', x: -3, y: -3, z: -1, h: 1.5, type: 'pillar', walkable: false },
-        { id: 'c7_vt', x: -3, y: -3, z: 0.5, h: 4.0, type: 'villaTower', walkable: false },
-        { id: 'c7_vt2', x: 4, y: -8, z: 1, h: 3.2, type: 'villaTower', walkable: false },
+        { id: 'c7_wt0', x: -1, y: 0, z: -4, h: 1.5, rx: 1.3, ry: 0.9, type: 'waterTerrace', walkable: false },
+        { id: 'c7_p0', x: -3, y: 0, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c7_p1', x: 0, y: 3, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c7_p2', x: 3, y: 0, z: -3, h: 3, type: 'pillar', walkable: false },
+        { id: 'c7_col0', x: -1, y: -2, z: -2, h: 3.4, axis: 'x', type: 'colonnade', walkable: false, pal: { left: '#c9c5bc', right: '#8d8980' } },
+        { id: 'c7_vt_p', x: -3, y: -3, z: -2, h: 2.5, type: 'pillar', walkable: false },
+        { id: 'c7_vt', x: -3, y: -3, z: 0.5, h: 4.2, type: 'villaTower', walkable: false },
+        { id: 'c7_vt2', x: 4, y: -8, z: 0, h: 3.8, type: 'villaTower', walkable: false },
+        { id: 'c7_vt3_p', x: -5, y: -11, z: 1, h: 2.5, type: 'pillar', walkable: false },
+        { id: 'c7_vt3', x: -5, y: -11, z: 3.5, h: 4.5, type: 'villaTower', walkable: false },
 
         { id: 'c7_start', x: -3, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true },
         { id: 'c7_w1', x: -2, y: 0, z: 0, h: 1, type: 'block', walkable: true },
         { id: 'c7_w2', x: -1, y: 0, z: 0, h: 1, type: 'block', walkable: true, deco: 'archRight' },
 
         { id: 'c7_sw1', x: 0, y: 3, z: 0, h: 1, type: 'switch', switchId: 'sw1', walkable: true },
-        { id: 'c7_east', x: 3, y: 0, z: 0, h: 1, type: 'block', walkable: true }
+        { id: 'c7_east', x: 3, y: 0, z: 0, h: 1, type: 'block', walkable: true },
+
+        // Upper Gold-Crown Sanctum (reached via portal c7_doorA -> c7_doorB, then opt_c7b in cam=0)
+        { id: 'c7_hp_b', x: 0, y: -8, z: 0, h: 4, type: 'pillar', walkable: false },
+        { id: 'c7_doorB', x: 0, y: -8, z: 4, h: 1, type: 'portal', portalTo: 'c7_doorA', portalFace: '-y', walkable: true, goldTrim: true }
       ],
       cranks: [
         {
@@ -1415,7 +1559,7 @@
           pivotId: 'c7_piv1',
           initialState: 0,
           previewState: 1,
-          stateAngles: [0, -90], // 0: +y -> sw1; 1: +x -> east (3,0,0)
+          stateAngles: [0, -90],
           arms: [
             { id: 'c7_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true },
             { id: 'c7_arm2', dx: 0, dy: 2, dz: 0, type: 'block', walkable: true }
@@ -1429,13 +1573,13 @@
           baseX: 4,
           baseY: 0,
           baseZ: 0,
-          minStep: -2, // (4,-2,0) matches (6,-5,2) in cam=1!
-          maxStep: 0,  // (4,0,0) docks w/ c7_east (3,0,0)
+          minStep: -2,
+          maxStep: 0,
           initialStep: 0,
           previewStep: -2,
           rideable: true,
           blocks: [
-            { id: 'c7_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.8, type: 'totem', walkable: true, goldTrim: true }
+            { id: 'c7_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 3.0, type: 'totem', walkable: true, goldTrim: true }
           ]
         }
       ],
@@ -1445,11 +1589,16 @@
           triggeredBy: 'sw1',
           dzActive: 2,
           blocks: [
-            { id: 'c7_ep', x: 6, y: -5, z: -2, h: 2, type: 'pillar', walkable: false },
+            { id: 'c7_ep', x: 6, y: -5, z: -2, h: 2, type: 'pendant', walkable: false },
             { id: 'c7_opt_in', x: 6, y: -5, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true, pal: { top: '#2b2e38', left: '#343844', right: '#1e2028' } },
             { id: 'c7_e1', x: 6, y: -6, z: 0, h: 1, type: 'block', walkable: true, deco: 'goldClerestory', pal: { top: '#2b2e38', left: '#343844', right: '#1e2028' } },
             { id: 'c7_st1', x: 6, y: -7, z: 0, h: 1, type: 'stair', dir: '-y', walkable: true },
-            { id: 'c7_altar', x: 6, y: -8, z: 1, h: 1, type: 'altar', walkable: true, pal: { accent: '#c9a24a' } }
+            { id: 'c7_doorA', x: 6, y: -8, z: 1, h: 1, type: 'portal', portalTo: 'c7_doorB', portalFace: '-y', walkable: true, pal: { top: '#2b2e38', left: '#343844', right: '#1e2028' } },
+
+            { id: 'c7_hp_2', x: -3, y: -10, z: 2, h: 2, type: 'pendant', walkable: false },
+            { id: 'c7_opt2_in', x: -3, y: -10, z: 4, h: 1, type: 'block', walkable: true, goldTrim: true, pal: { top: '#2b2e38', left: '#343844', right: '#1e2028' } },
+            { id: 'c7_hi_1', x: -3, y: -11, z: 4, h: 1, type: 'block', walkable: true, deco: 'goldClerestory', pal: { top: '#2b2e38', left: '#343844', right: '#1e2028' } },
+            { id: 'c7_altar', x: -3, y: -12, z: 4, h: 1, type: 'altar', walkable: true, arch: true, pal: { accent: '#c9a24a' } }
           ]
         }
       ],
@@ -1460,6 +1609,13 @@
           toId: 'c7_opt_in',
           requiredCam: 1,
           condition: (st) => st.cam === 1 && st.sliders.totem1 === -2 && st.elevs.elev1 === 1
+        },
+        {
+          id: 'opt_c7b',
+          fromId: 'c7_doorB',
+          toId: 'c7_opt2_in',
+          requiredCam: 2,
+          condition: (st) => st.cam === 2 && st.elevs.elev1 === 1
         }
       ]
     },
@@ -1473,9 +1629,9 @@
       name: '科技馆新馆',
       en: 'SCIENCE PAVILION',
       initialCam: 2,
-      previewCam: 0,
-      hint: '乘金色蝴蝶滑碑对接转轮区，走下南端机关抬升多层退台壳体；再旋出东向悬臂并转回正面 0° 登上流线穹顶！',
-      guide: '展品 08 · 四象限基座 × 金蝴蝶键 × 叠级金属壳与透明幕墙',
+      previewCam: 1,
+      hint: '乘蝴蝶滑碑对接转轮区并踩亮一号机关，旋出悬臂转回正面 0° 跨入金属壳中层踩下二号机关；再转至 90° 侧视角登上顶层天窗穹顶！',
+      guide: '展品 08 · 四象限基座 × 金蝴蝶键 × 叠级金属壳与双视角穹顶',
       palette: {
         skyTop: '#1c2a44',
         skyMid: '#3f628c',
@@ -1496,13 +1652,17 @@
       startId: 'c8_start',
       goalId: 'c8_altar',
       staticBlocks: [
-        { id: 'c8_p0', x: -3, y: 0, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c8_p1', x: 0, y: 0, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c8_p2', x: 4, y: 2, z: -2, h: 2, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c8_sh_p', x: -3, y: -3, z: -1, h: 1.5, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c8_sh1', x: -3, y: -3, z: 0.5, h: 2.7, type: 'tieredShell', walkable: false },
-        { id: 'c8_dm_p', x: 10, y: -1, z: -1, h: 3.2, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
-        { id: 'c8_dm1', x: 10, y: -1, z: 2.2, h: 1.5, type: 'domeSkylight', walkable: false },
+        { id: 'c8_wt0', x: -2, y: 0, z: -4, h: 1.5, rx: 1.35, ry: 0.95, type: 'waterTerrace', walkable: false, pal: { top: '#b8bab5', left: '#949690', right: '#6f716b' } },
+        { id: 'c8_p0', x: -3, y: 0, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c8_p1', x: 0, y: 0, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c8_p2', x: 4, y: 2, z: -3, h: 3, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c8_gl_r', x: -1.5, y: 1.1, z: 0.1, h: 0.9, rx: 0.55, ry: 0.10, type: 'glassPanel', walkable: false },
+        { id: 'c8_sh_p', x: -3, y: -3, z: -2, h: 2.5, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c8_sh1', x: -3, y: -3, z: 0.5, h: 2.8, type: 'tieredShell', walkable: false },
+        { id: 'c8_sh2_p', x: 9, y: -2, z: -1, h: 3.0, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c8_sh2', x: 9, y: -2, z: 2.0, h: 2.9, type: 'tieredShell', walkable: false },
+        { id: 'c8_dm_p', x: 19, y: -3, z: 0, h: 4.5, type: 'pillar', walkable: false, pal: { left: '#a6a8a3', right: '#7b7d78' } },
+        { id: 'c8_dm1', x: 19, y: -3, z: 4.5, h: 1.6, type: 'domeSkylight', walkable: false },
 
         { id: 'c8_start', x: -3, y: 0, z: 0, h: 1, type: 'block', walkable: true, arch: true, deco: 'butterflyKey', keyDir: 'x', pal: { top: '#cfd0cb', left: '#a5a7a1', right: '#7e807a' } },
         { id: 'c8_w1', x: -2, y: 0, z: 0, h: 1, type: 'block', walkable: true, pal: { top: '#cfd0cb', left: '#a5a7a1', right: '#7e807a' } },
@@ -1518,13 +1678,13 @@
           baseX: 1,
           baseY: 0,
           baseZ: 0,
-          minStep: 0, // (1,0,0) docks w/ w3 (0,0,0)
-          maxStep: 2, // (3,0,0) docks w/ crank1 pivot (4,0,0)
+          minStep: 0,
+          maxStep: 2,
           initialStep: 0,
           previewStep: 2,
           rideable: true,
           blocks: [
-            { id: 'c8_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 2.8, type: 'totem', walkable: true }
+            { id: 'c8_totem_top', dx: 0, dy: 0, dz: 0, h: 1, shaft: 3.0, type: 'totem', walkable: true }
           ]
         }
       ],
@@ -1536,7 +1696,7 @@
           pivotId: 'c8_piv1',
           initialState: 0,
           previewState: 1,
-          stateAngles: [0, -90], // 0: +y (4,1) -> sw1; 1: +x (5,0) -> opt_c8 (8,2,2) in cam=0
+          stateAngles: [0, -90],
           arms: [
             { id: 'c8_arm1', dx: 0, dy: 1, dz: 0, type: 'block', walkable: true, goldTrim: true }
           ]
@@ -1548,12 +1708,25 @@
           triggeredBy: 'sw1',
           dzActive: 2,
           blocks: [
-            { id: 'c8_ep', x: 8, y: 2, z: -2, h: 2, type: 'pillar', walkable: false },
+            { id: 'c8_ep', x: 8, y: 2, z: -2, h: 2, type: 'pendant', walkable: false },
             { id: 'c8_opt_in', x: 8, y: 2, z: 0, h: 1, type: 'block', walkable: true, goldTrim: true },
             { id: 'c8_e1', x: 9, y: 2, z: 0, h: 1, type: 'block', walkable: true },
             { id: 'c8_st1', x: 10, y: 2, z: 0, h: 1, type: 'stair', dir: '+x', walkable: true },
-            { id: 'c8_e2', x: 11, y: 2, z: 1, h: 1, type: 'block', walkable: true },
-            { id: 'c8_altar', x: 12, y: 2, z: 1, h: 1, type: 'altar', walkable: true, arch: true }
+            { id: 'c8_e2', x: 11, y: 2, z: 1, h: 1, type: 'block', walkable: true, deco: 'butterflyKey', keyDir: 'x' },
+            { id: 'c8_e3', x: 12, y: 2, z: 1, h: 1, type: 'block', walkable: true },
+            { id: 'c8_sw2', x: 13, y: 2, z: 1, h: 1, type: 'switch', switchId: 'sw2', walkable: true, goldTrim: true }
+          ]
+        },
+        {
+          id: 'elev2',
+          triggeredBy: 'sw2',
+          dzActive: 3,
+          blocks: [
+            { id: 'c8_ep2', x: 15, y: -1, z: 0, h: 2, type: 'pendant', walkable: false },
+            { id: 'c8_opt2_in', x: 15, y: -1, z: 2, h: 1, type: 'block', walkable: true, goldTrim: true },
+            { id: 'c8_e2_1', x: 16, y: -1, z: 2, h: 1, type: 'block', walkable: true },
+            { id: 'c8_st2', x: 17, y: -1, z: 2, h: 1, type: 'stair', dir: '+x', walkable: true },
+            { id: 'c8_altar', x: 18, y: -1, z: 3, h: 1, type: 'altar', walkable: true, arch: true }
           ]
         }
       ],
@@ -1564,6 +1737,13 @@
           toId: 'c8_opt_in',
           requiredCam: 0,
           condition: (st) => st.cam === 0 && st.cranks.crank1 === 1 && st.elevs.elev1 === 1
+        },
+        {
+          id: 'opt_c8b',
+          fromId: 'c8_sw2',
+          toId: 'c8_opt2_in',
+          requiredCam: 1,
+          condition: (st) => st.cam === 1 && st.elevs.elev1 === 1 && st.elevs.elev2 === 1
         }
       ]
     }
@@ -1842,8 +2022,20 @@
       expandWorld(x, y);
       allPts.push({ x, y, z, h });
     };
+    const addStaticPt = (b) => {
+      if (b.bgOnly) return;
+      let zUse = b.z;
+      let hUse = b.h || 1;
+      // Clamp deep water foundations so monuments stay large & easy to tap while pillars plunge deep into water
+      if (!b.walkable && (b.type === 'pillar' || b.type === 'pendant' || b.type === 'waterTerrace')) {
+        const zTop = b.z + hUse;
+        zUse = Math.max(b.z, -1.5);
+        hUse = Math.max(0.5, zTop - zUse);
+      }
+      addBox(b.x, b.y, zUse, hUse);
+    };
 
-    for (const b of chapter.staticBlocks) addBox(b.x, b.y, b.z, b.h || 1);
+    for (const b of chapter.staticBlocks) addStaticPt(b);
     for (const sl of chapter.sliders) {
       for (const step of [sl.minStep, sl.maxStep]) {
         addBox(sl.baseX + (sl.axis === 'x' ? step : 0), sl.baseY + (sl.axis === 'y' ? step : 0), sl.baseZ, 1.2);
@@ -1890,9 +2082,9 @@
 
     const spanX = Math.max(4, maxSx - minSx + 0.8);
     const spanY = Math.max(4, maxSy - minSy + 1.4);
-    const availW = viewW * 0.90;
-    const availH = viewH * 0.64;
-    const S = Math.max(16, Math.min(46, Math.min(availW / spanX, availH / spanY)));
+    const availW = viewW * 0.92;
+    const availH = viewH * 0.65;
+    const S = Math.max(17, Math.min(44, Math.min(availW / spanX, availH / spanY)));
     const sMidX = (minSx + maxSx) * 0.5;
     const sMidY = (minSy + maxSy) * 0.5;
     state.cam.S = S;
@@ -2853,6 +3045,57 @@
     ctx.restore();
   }
 
+  function drawColonnade(b, pal, S) {
+    const bp = b.pal ? { ...pal, ...b.pal } : pal;
+    const h = b.h || 2.1;
+    const axis = b.axis || 'x';
+    const rx = axis === 'x' ? 0.56 : 0.16;
+    const ry = axis === 'y' ? 0.56 : 0.16;
+    drawOrientedBox(b.x - rx, b.x + rx, b.y - ry, b.y + ry, b.z, b.z + h * 0.82, bp, { edgeW: 0.6 });
+    drawOrientedBox(b.x - rx * 1.08, b.x + rx * 1.08, b.y - ry * 1.08, b.y + ry * 1.08, b.z + h * 0.82, b.z + h, bp, { topCol: '#ffffff', edgeW: 0.7 });
+    // Twin dark recessed arch bays on visible broad side
+    const yaw = state.anim.camYaw;
+    const p = projectWorld;
+    const broadNormals = axis === 'x' ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
+    for (const [nx, ny] of broadNormals) {
+      if (!isFaceVisible(nx, ny, yaw)) continue;
+      for (const off of [-0.26, 0.26]) {
+        const bx = axis === 'x' ? b.x + off : b.x;
+        const by = axis === 'y' ? b.y + off : b.y;
+        const hw = 0.11, az0 = b.z + 0.04, az1 = b.z + h * 0.68;
+        const pts = axis === 'x' ? [
+          p(bx - hw, by + ny * (ry + 0.006), az0),
+          p(bx + hw, by + ny * (ry + 0.006), az0),
+          p(bx + hw, by + ny * (ry + 0.006), az1 - 0.12),
+          p(bx,      by + ny * (ry + 0.006), az1),
+          p(bx - hw, by + ny * (ry + 0.006), az1 - 0.12)
+        ] : [
+          p(bx + nx * (rx + 0.006), by - hw, az0),
+          p(bx + nx * (rx + 0.006), by + hw, az0),
+          p(bx + nx * (rx + 0.006), by + hw, az1 - 0.12),
+          p(bx + nx * (rx + 0.006), by,      az1),
+          p(bx + nx * (rx + 0.006), by - hw, az1 - 0.12)
+        ];
+        poly(ctx, pts, bp.darkAccent, 'rgba(255,255,255,0.22)', 0.65);
+      }
+    }
+  }
+
+  function drawWaterTerrace(b, pal, S) {
+    const bp = b.pal ? { ...pal, ...b.pal } : pal;
+    const rx = b.rx || 1.15, ry = b.ry || 0.85, h = b.h || 1.15;
+    drawOrientedBox(b.x - rx, b.x + rx, b.y - ry, b.y + ry, b.z, b.z + h * 0.62, bp, { edgeW: 0.65 });
+    drawOrientedBox(b.x - rx * 0.78, b.x + rx * 0.78, b.y - ry * 0.78, b.y + ry * 0.78, b.z + h * 0.62, b.z + h, bp, { edgeW: 0.75 });
+  }
+
+  function drawCantilever(b, pal) {
+    const bp = b.pal ? { ...pal, ...b.pal } : pal;
+    const rx = b.rx || 0.88, ry = b.ry || 0.62, h = b.h || 0.42;
+    drawOrientedBox(b.x - rx * 0.52, b.x + rx * 0.52, b.y - ry * 0.52, b.y + ry * 0.52, b.z, b.z + h * 0.45,
+      { ...bp, left: bp.darkAccent, right: '#161b26' }, { edgeW: 0.5 });
+    drawOrientedBox(b.x - rx, b.x + rx, b.y - ry, b.y + ry, b.z + h * 0.45, b.z + h, bp, { topCol: b.topCol || '#ffffff', edgeW: 0.78 });
+  }
+
   function drawProtagonist(sx, sy, S, walkPhase, facingX, t, alpha = 1) {
     // Minimalist white conical hat & cloak (Monument Valley traveler silhouette)
     const bob = walkPhase > 0 ? Math.abs(Math.sin(walkPhase * Math.PI * 2)) * S * 0.08 : Math.sin(t * 2.5) * S * 0.015;
@@ -3476,19 +3719,58 @@
       ctx.fill();
     }
 
-    // 2. Distant low-contrast architectural silhouettes
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    // 2. Volumetric sky light beams & 2-layer camera-linked parallax skyline
     const horizonY = viewH * 0.70;
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    ctx.lineTo(viewW * 0.14, horizonY - 70);
-    ctx.lineTo(viewW * 0.28, horizonY);
-    ctx.lineTo(viewW * 0.68, horizonY);
-    ctx.lineTo(viewW * 0.82, horizonY - 95);
-    ctx.lineTo(viewW * 0.96, horizonY);
-    ctx.lineTo(viewW, horizonY);
-    ctx.closePath();
-    ctx.fill();
+    const yawOffset = state.anim.camYaw || 0;
+
+    // Subtle diagonal sunbeams in upper atmosphere
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const bx = viewW * (0.14 + i * 0.31) - (yawOffset * 18) % 60;
+      ctx.fillStyle = 'rgba(255, 250, 238, 0.042)';
+      ctx.beginPath();
+      ctx.moveTo(bx, 0);
+      ctx.lineTo(bx + 54, 0);
+      ctx.lineTo(bx + 185, horizonY);
+      ctx.lineTo(bx + 108, horizonY);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const drawParallaxSilhouettes = (parallaxPx, color, baseScale, offsetSeed) => {
+      const spanW = viewW * 1.35;
+      const shift = ((parallaxPx % spanW) + spanW) % spanW;
+      ctx.fillStyle = color;
+      for (let tile = -1; tile <= 1; tile++) {
+        const ox = tile * spanW - shift;
+        ctx.beginPath();
+        ctx.moveTo(ox, horizonY);
+        // Monumental stepped ziggurat + needle spire + twin stepped peaks
+        ctx.lineTo(ox + spanW * (0.06 + offsetSeed), horizonY - 46 * baseScale);
+        ctx.lineTo(ox + spanW * (0.14 + offsetSeed), horizonY - 46 * baseScale);
+        ctx.lineTo(ox + spanW * (0.14 + offsetSeed), horizonY - 82 * baseScale);
+        ctx.lineTo(ox + spanW * (0.20 + offsetSeed), horizonY - 118 * baseScale);
+        ctx.lineTo(ox + spanW * (0.26 + offsetSeed), horizonY - 82 * baseScale);
+        ctx.lineTo(ox + spanW * (0.26 + offsetSeed), horizonY - 34 * baseScale);
+        ctx.lineTo(ox + spanW * 0.34, horizonY);
+        ctx.lineTo(ox + spanW * 0.44, horizonY);
+        ctx.lineTo(ox + spanW * 0.48, horizonY - 58 * baseScale);
+        ctx.lineTo(ox + spanW * 0.56, horizonY - 58 * baseScale);
+        ctx.lineTo(ox + spanW * 0.56, horizonY - 24 * baseScale);
+        ctx.lineTo(ox + spanW * 0.64, horizonY - 94 * baseScale);
+        ctx.lineTo(ox + spanW * 0.71, horizonY - 24 * baseScale);
+        ctx.lineTo(ox + spanW * 0.78, horizonY);
+        ctx.lineTo(ox + spanW * 0.84, horizonY - 68 * baseScale);
+        ctx.lineTo(ox + spanW * 0.91, horizonY - 102 * baseScale);
+        ctx.lineTo(ox + spanW * 0.96, horizonY - 68 * baseScale);
+        ctx.lineTo(ox + spanW, horizonY);
+        ctx.closePath();
+        ctx.fill();
+      }
+    };
+    drawParallaxSilhouettes(-yawOffset * 26, 'rgba(255, 255, 255, 0.08)', 1.0, 0.0);
+    drawParallaxSilhouettes(-yawOffset * 52 + 120, 'rgba(255, 255, 255, 0.13)', 0.68, 0.04);
 
     // 3. Layered minimal flat clouds
     for (const cl of clouds) {
@@ -3499,15 +3781,27 @@
       ctx.fill();
     }
 
-    // 4. Tranquil Water Plane
+    // 4. Tranquil Water Plane + soft horizon reflections
     const waterGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
     waterGrad.addColorStop(0, pal.waterTop);
     waterGrad.addColorStop(1, pal.waterBot);
     ctx.fillStyle = waterGrad;
     ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
 
+    // Subtle skyline shimmer & water ripples
+    ctx.save();
+    for (let r = 0; r < 6; r++) {
+      const ry = horizonY + 12 + r * 26;
+      if (ry > viewH - 40) break;
+      const rw = 55 + ((r * 37) % 70);
+      const rx = ((viewW * (0.15 + r * 0.19) - yawOffset * 40 + Math.sin(t * 0.8 + r) * 10) % (viewW + 100) + (viewW + 100)) % (viewW + 100) - 50;
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.10 - r * 0.012})`;
+      ctx.fillRect(rx, ry, rw, 1.3);
+    }
+    ctx.restore();
+
     // Subtle horizon shimmer line
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
     ctx.fillRect(0, horizonY, viewW, 1.5);
 
     // 5. Build dynamic world
@@ -3625,6 +3919,9 @@
         else if (b.type === 'villaTower') drawVillaTower(b, pal, S);
         else if (b.type === 'tieredShell') drawTieredShell(b, pal);
         else if (b.type === 'domeSkylight') drawDomeSkylight(b, pal, S);
+        else if (b.type === 'colonnade') drawColonnade(b, pal, S);
+        else if (b.type === 'waterTerrace') drawWaterTerrace(b, pal, S);
+        else if (b.type === 'cantilever') drawCantilever(b, pal);
         else drawBox(b, pal);
       }
     }

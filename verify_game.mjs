@@ -109,9 +109,9 @@ function solveChapter(ch) {
         (b && b.type === 'portal') ||
         ch.cranks.some(c => c.pivotId === targetId) ||
         ch.sliders.some(s => s.blocks.some(sb => sb.id === targetId)) ||
-        targetId === 'c1_e1_edge' || targetId === 'c2_w3' ||
-        targetId === 'c5_court1' || targetId === 'c5_court2' ||
-        targetId === 'c6_w_edge' || targetId === 'c7_east' || targetId === 'c8_piv1';
+        ch.opticalLinks.some(ol => ol.fromId === targetId || ol.toId === targetId) ||
+        targetId === 'c1_e1_edge' || targetId === 'c2_east' ||
+        targetId === 'c5_court1' || targetId === 'c7_east' || targetId === 'c8_piv1';
       if (!isInteresting) continue;
 
       const p = findPath(world.adj, cur.tile, targetId);
@@ -204,14 +204,32 @@ for (const ch of CHAPTERS) {
     let probeL = JSON.parse(JSON.stringify(res.finalLogical));
     probeL.cam = ol.requiredCam;
     if (!ol.condition(probeL)) {
+      const candidates = [probeL];
       for (const cr of ch.cranks) {
         const len = (cr.stateAngles || [0, -90]).length;
-        for (let s = 0; s < len; s++) {
-          const cand = JSON.parse(JSON.stringify(probeL));
-          cand.cranks[cr.id] = s;
-          if (ol.condition(cand)) { probeL = cand; break; }
+        const next = [];
+        for (const cnd of candidates) {
+          for (let s = 0; s < len; s++) {
+            const copy = JSON.parse(JSON.stringify(cnd));
+            copy.cranks[cr.id] = s;
+            next.push(copy);
+          }
         }
+        candidates.splice(0, candidates.length, ...next);
       }
+      for (const sl of ch.sliders) {
+        const next = [];
+        for (const cnd of candidates) {
+          for (let stp = sl.minStep; stp <= sl.maxStep; stp++) {
+            const copy = JSON.parse(JSON.stringify(cnd));
+            copy.sliders[sl.id] = stp;
+            next.push(copy);
+          }
+        }
+        candidates.splice(0, candidates.length, ...next);
+      }
+      const match = candidates.find(cnd => ol.condition(cnd));
+      if (match) probeL = match;
     }
     const w = buildWorld(ch, buildAnimState(ch, probeL), probeL);
     const a = w.byId.get(ol.fromId);
@@ -249,6 +267,12 @@ for (const ch of CHAPTERS) {
     initSt.elevs[el.id] = 0;
   }
   probeStates.push({ label: 'init', st: initSt });
+  if (ch.elevators.length > 1) {
+    const midSt = JSON.parse(JSON.stringify(initSt));
+    midSt.elevs[ch.elevators[0].id] = 1;
+    midSt.switches[ch.elevators[0].triggeredBy] = true;
+    probeStates.push({ label: 'mid_elev1', st: midSt });
+  }
   probeStates.push({ label: 'solved', st: JSON.parse(JSON.stringify(res.finalLogical)) });
 
   const reported = new Set();
@@ -285,5 +309,4 @@ for (const ch of CHAPTERS) {
 }
 if (!allOk) process.exit(1);
 
-if (!allOk) process.exit(1);
-console.log('\nALL 5 VIEWPOINT-PUZZLE CHAPTERS VERIFIED SOLVABLE & MATHEMATICALLY ALIGNED!');
+console.log('\nALL 8 VIEWPOINT-PUZZLE CHAPTERS VERIFIED SOLVABLE & MATHEMATICALLY ALIGNED!');
